@@ -4,7 +4,7 @@ using Verse.AI;
 
 namespace Rimfluence
 {
-    /// Shared checks for the three Rimfluence stations.
+    /// Shared checks for Rimfluence stations handed out through the Work tab.
     public abstract class WorkGiver_RimfluenceStation : WorkGiver_Scanner
     {
         protected abstract ThingDef StationDef { get; }
@@ -48,28 +48,39 @@ namespace Rimfluence
         }
     }
 
-    // Streaming is not a Work-tab job: it follows each pawn's stream schedule
-    // (see StreamSchedule.cs).
+    // Streaming and editing are not Work-tab jobs: they follow each pawn's
+    // Rimfluence schedule (see RimfluenceSchedule.cs).
 
-    public class WorkGiver_PromoteHouse : WorkGiver_RimfluenceStation
+    /// Only the house leader works at a manager desk, and only while the ticket
+    /// inbox has something in it.
+    public class WorkGiver_HandleTickets : WorkGiver_RimfluenceStation
     {
         protected override ThingDef StationDef => RimfluenceDefOf.Rimfluence_ManagerDesk;
-        protected override JobDef JobDef => RimfluenceDefOf.Rimfluence_PromoteHouse;
-    }
+        protected override JobDef JobDef => RimfluenceDefOf.Rimfluence_HandleTicket;
 
-    public class WorkGiver_EditContent : WorkGiver_RimfluenceStation
-    {
-        protected override ThingDef StationDef => RimfluenceDefOf.Rimfluence_EditorDesk;
-        protected override JobDef JobDef => RimfluenceDefOf.Rimfluence_EditContent;
+        public override bool ShouldSkip(Pawn pawn, bool forced = false)
+        {
+            if (base.ShouldSkip(pawn, forced))
+            {
+                return true;
+            }
+            if (forced)
+            {
+                // A right-click order goes on to HasJobOnThing, which explains
+                // why a non-leader (or an empty inbox) cannot work here.
+                return false;
+            }
+            GameComponent_Rimfluence house = GameComponent_Rimfluence.Instance;
+            return house == null || house.Leader != pawn || house.NextTicket == null;
+        }
 
         protected override bool StationAvailable(Pawn pawn, Thing t, bool forced)
         {
-            // Unforced editing only when the current edit is about to run out.
-            // A player-ordered edit always goes ahead (and replaces the bonus).
             GameComponent_Rimfluence house = GameComponent_Rimfluence.Instance;
-            if (!forced && house != null && house.EditTicksLeft > Tuning.EditRefreshWindowTicks)
+            string problem = house == null ? (string)"Rimfluence_TicketNeedLeader".Translate() : house.TicketWorkProblem(pawn);
+            if (problem != null)
             {
-                JobFailReason.Is("Rimfluence_ContentStillFresh".Translate(house.EditTicksLeft.ToStringTicksToPeriod()));
+                JobFailReason.Is(problem);
                 return false;
             }
             return true;

@@ -9,9 +9,9 @@
   </JobDef>
 
   <JobDef>
-    <defName>Rimfluence_PromoteHouse</defName>
-    <driverClass>Rimfluence.JobDriver_PromoteHouse</driverClass>
-    <reportString>promoting the house at TargetA.</reportString>
+    <defName>Rimfluence_HandleTicket</defName>
+    <driverClass>Rimfluence.JobDriver_HandleTicket</driverClass>
+    <reportString>handling a house ticket at TargetA.</reportString>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
 

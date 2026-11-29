@@ -109,15 +109,59 @@ namespace Rimfluence
         }
     }
 
-    public class JobDriver_PromoteHouse : JobDriver_StationWork
+    /// The house leader works one ticket from the inbox at a manager desk. The
+    /// ticket is picked when the job starts (pinned first, then soonest to
+    /// expire) and saved with the job, so a reload finishes the same ticket.
+    /// The job stops if the ticket is dismissed or the pawn stops being leader.
+    public class JobDriver_HandleTicket : JobDriver_StationWork
     {
-        protected override int WorkTicks => Tuning.PromoteDurationTicks;
+        private int ticketId;
+
+        public int TicketId => ticketId;
+
+        private HouseTicket Ticket => GameComponent_Rimfluence.Instance?.TicketById(ticketId);
+
+        protected override int WorkTicks => Ticket?.Spec.workTicks ?? 1;
         protected override SkillDef WorkSkill => SkillDefOf.Social;
-        protected override float XpPerTick => Tuning.PromoteSocialXpPerTick;
+        protected override float XpPerTick => Tuning.TicketSocialXpPerTick;
+
+        public override void Notify_Starting()
+        {
+            base.Notify_Starting();
+            if (ticketId == 0)
+            {
+                ticketId = GameComponent_Rimfluence.Instance?.NextTicket?.id ?? 0;
+            }
+        }
+
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOn(() =>
+            {
+                GameComponent_Rimfluence house = GameComponent_Rimfluence.Instance;
+                return house == null || house.Leader != pawn || house.TicketById(ticketId) == null;
+            });
+            foreach (Toil toil in base.MakeNewToils())
+            {
+                yield return toil;
+            }
+        }
 
         protected override void OnWorkCompleted()
         {
-            GameComponent_Rimfluence.Instance?.Promote(pawn);
+            GameComponent_Rimfluence.Instance?.CompleteTicket(ticketId, pawn, Station);
+        }
+
+        public override string GetReport()
+        {
+            HouseTicket ticket = Ticket;
+            return ticket == null ? base.GetReport() : (string)"Rimfluence_ReportTicket".Translate(ticket.Label);
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref ticketId, "rimfluenceTicketId", 0);
         }
     }
 

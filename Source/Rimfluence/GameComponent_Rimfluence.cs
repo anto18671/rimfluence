@@ -8,8 +8,9 @@ using Verse.AI;
 namespace Rimfluence
 {
     /// The influencer house: shared popularity, the editor's temporary mood
-    /// bonus, the appointed leader (independent of Ideology roles), podcast
-    /// sessions and lifetime totals. Saved with the game.
+    /// bonus, the appointed leader (independent of Ideology roles), the ticket
+    /// inbox the leader works through, podcast sessions and lifetime totals.
+    /// Saved with the game.
     public class GameComponent_Rimfluence : GameComponent
     {
         /// Live lookup rather than a cached field: loading a save replaces the
@@ -23,8 +24,9 @@ namespace Rimfluence
         private int editExpiresTick = -1;
         private string lastEditorName;
 
-        private double lastPromotionGain;
-        private string lastPromoterName;
+        private List<HouseTicket> tickets = new List<HouseTicket>();
+        private int nextTicketId = 1;
+        private List<TicketLogEntry> ticketLog = new List<TicketLogEntry>();
 
         private int lastPodcastCompletedTick = -1;
         private int nextSessionId = 1;
@@ -37,7 +39,7 @@ namespace Rimfluence
         private int totalSilverEarned;
         private int totalStreams;
         private int totalPodcasts;
-        private int totalPromotions;
+        private int totalTickets;
         private int totalEdits;
 
         public GameComponent_Rimfluence(Game game)
@@ -57,12 +59,10 @@ namespace Rimfluence
         public int EditTicksLeft => EditActive ? editExpiresTick - Now : 0;
         public string LastEditorName => lastEditorName;
         public double TotalMood => PopularityMood + EditMood;
-        public double LastPromotionGain => lastPromotionGain;
-        public string LastPromoterName => lastPromoterName;
         public int TotalSilverEarned => totalSilverEarned;
         public int TotalStreams => totalStreams;
         public int TotalPodcasts => totalPodcasts;
-        public int TotalPromotions => totalPromotions;
+        public int TotalTickets => totalTickets;
         public int TotalEdits => totalEdits;
 
         public int PodcastCooldownTicksLeft
@@ -175,23 +175,288 @@ namespace Rimfluence
 
         // ---- Desk jobs ---------------------------------------------------------
 
-        /// Called exactly once per completed "Promote the house" job.
-        public double Promote(Pawn promoter)
+        // ---- Ticket inbox ------------------------------------------------------
+
+        /// Handling order: pinned tickets first, then the one expiring soonest.
+        public List<HouseTicket> TicketsInOrder()
         {
-            double gain = Formulas.PromotionGain(InfluencerUtility.SocialLevelOf(promoter), HasLeader);
+            return tickets.OrderBy(t => t.pinned ? 0 : 1).ThenBy(t => t.expiresTick).ThenBy(t => t.id).ToList();
+        }
+
+        public int TicketCount => tickets.Count;
+
+        public IEnumerable<TicketLogEntry> TicketLog => ticketLog;
+
+        /// The ticket the leader handles next, or null when the inbox is empty.
+        public HouseTicket NextTicket
+        {
+            get
+            {
+                HouseTicket best = null;
+                foreach (HouseTicket t in tickets)
+                {
+                    if (best == null
+                        || (t.pinned && !best.pinned)
+                        || (t.pinned == best.pinned && (t.expiresTick < best.expiresTick || (t.expiresTick == best.expiresTick && t.id < best.id))))
+                    {
+                        best = t;
+                    }
+                }
+                return best;
+            }
+        }
+
+        public HouseTicket TicketById(int id)
+        {
+            if (id <= 0)
+            {
+                return null;
+            }
+            foreach (HouseTicket t in tickets)
+            {
+                if (t.id == id)
+                {
+                    return t;
+                }
+            }
+            return null;
+        }
+
+        /// The ticket the leader is working on right now, if any.
+        public HouseTicket TicketInProgress => leader?.jobs?.curDriver is JobDriver_HandleTicket driver ? TicketById(driver.TicketId) : null;
+
+        public bool IsBeingHandled(HouseTicket ticket) => ticket != null && TicketInProgress == ticket;
+
+        /// Tickets arrive only while there is someone to handle them.
+        public bool ReceivesTickets => leader != null && AnyManagerDesk();
+
+        public static bool AnyManagerDesk()
+        {
+            foreach (Map map in Find.Maps)
+            {
+                foreach (Thing t in map.listerThings.ThingsOfDef(RimfluenceDefOf.Rimfluence_ManagerDesk))
+                {
+                    if (t.Faction == Faction.OfPlayer)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /// Null if this pawn can handle tickets at a manager desk now, otherwise
+        /// a lower-case reason (shown in the right-click menu).
+        public string TicketWorkProblem(Pawn pawn)
+        {
+            if (leader == null)
+            {
+                return "Rimfluence_TicketNeedLeader".Translate();
+            }
+            if (pawn != leader)
+            {
+                return "Rimfluence_TicketLeaderOnly".Translate(leader.LabelShort);
+            }
+            if (NextTicket == null)
+            {
+                return "Rimfluence_TicketNoneOpen".Translate();
+            }
+            return null;
+        }
+
+        public void SetPinned(HouseTicket ticket, bool pinned)
+        {
+            if (ticket != null)
+            {
+                ticket.pinned = pinned;
+            }
+        }
+
+        /// Player rejects a ticket. Dismissing a PR crisis counts as ignoring it.
+        public void Dismiss(HouseTicket ticket)
+        {
+            if (ticket == null || !tickets.Contains(ticket))
+            {
+                return;
+            }
+            if (ticket.kind == TicketKind.Crisis)
+            {
+                Expire(ticket);
+                return;
+            }
+            tickets.Remove(ticket);
+            AddLog("Rimfluence_TicketLogDismissed".Translate(ticket.Label), good: false);
+        }
+
+        /// Puts a new ticket in the inbox, without any message. Null if a collab
+        /// has nobody to be about.
+        private HouseTicket CreateTicket(TicketKind kind, Pawn subject)
+        {
+            if (kind == TicketKind.Collab && subject == null)
+            {
+                subject = PickCollabSubject();
+                if (subject == null)
+                {
+                    return null;
+                }
+            }
+            HouseTicket ticket = new HouseTicket
+            {
+                id = nextTicketId++,
+                kind = kind,
+                createdTick = Now,
+                expiresTick = Now + Formulas.SpecFor(kind).deadlineTicks,
+                subject = kind == TicketKind.Collab ? subject : null,
+            };
+            tickets.Add(ticket);
+            return ticket;
+        }
+
+        public HouseTicket AddTicket(TicketKind kind, Pawn subject = null)
+        {
+            HouseTicket ticket = CreateTicket(kind, subject);
+            if (ticket == null)
+            {
+                return null;
+            }
+            if (kind == TicketKind.Crisis)
+            {
+                Messages.Message(
+                    "Rimfluence_TicketCrisisArrived".Translate(ticket.TicksLeft.ToStringTicksToPeriod(), InfluencerUtility.FormatCount(Formulas.CrisisPenalty(popularity))),
+                    MessageTypeDefOf.NegativeEvent);
+            }
+            else
+            {
+                Messages.Message("Rimfluence_TicketArrived".Translate(ticket.Label, ticket.TicksLeft.ToStringTicksToPeriod()), MessageTypeDefOf.SilentInput, historical: false);
+            }
+            return ticket;
+        }
+
+        /// Collab requests go to colonists, more often to those with bigger audiences.
+        private static Pawn PickCollabSubject()
+        {
+            List<Pawn> colonists = InfluencerUtility.AllColonists();
+            if (colonists.Count == 0)
+            {
+                return null;
+            }
+            return colonists.RandomElementByWeight(p => 25f + (float)Math.Sqrt(Math.Max(0.0, p.Influencer()?.followers ?? 0.0)));
+        }
+
+        private void TryReceiveTicket()
+        {
+            if (tickets.Count >= Tuning.TicketInboxMax || !ReceivesTickets)
+            {
+                return;
+            }
+            if (!Rand.MTBEventOccurs((float)Tuning.TicketMeanDaysBetween, Tuning.TicksPerDay, Tuning.TicketCheckIntervalTicks))
+            {
+                return;
+            }
+            bool hasInfluencers = InfluencerUtility.AllColonists().Count > 0;
+            AddTicket(Formulas.PickTicketKind(Rand.Value, popularity, hasInfluencers));
+        }
+
+        private void TickTickets()
+        {
+            for (int i = tickets.Count - 1; i >= 0; i--)
+            {
+                HouseTicket t = tickets[i];
+                if (t.SubjectGone)
+                {
+                    tickets.RemoveAt(i);
+                    AddLog("Rimfluence_TicketLogWithdrawn".Translate(t.Label), good: false);
+                }
+                else if (t.expiresTick <= Now && !IsBeingHandled(t))
+                {
+                    Expire(t);
+                }
+            }
+            TryReceiveTicket();
+        }
+
+        private void Expire(HouseTicket ticket)
+        {
+            tickets.Remove(ticket);
+            if (ticket.kind == TicketKind.Crisis)
+            {
+                double loss = Formulas.CrisisPenalty(popularity);
+                popularity = Math.Max(0.0, popularity - loss);
+                AddLog("Rimfluence_TicketLogCrisisIgnored".Translate(InfluencerUtility.FormatCount(loss)), good: false);
+                Messages.Message("Rimfluence_TicketCrisisIgnored".Translate(InfluencerUtility.FormatCount(loss), InfluencerUtility.FormatMood(TotalMood)), MessageTypeDefOf.NegativeEvent);
+                return;
+            }
+            AddLog("Rimfluence_TicketLogExpired".Translate(ticket.Label), good: false);
+            Messages.Message("Rimfluence_TicketExpired".Translate(ticket.Label), MessageTypeDefOf.SilentInput, historical: false);
+        }
+
+        private void AddLog(string text, bool good)
+        {
+            ticketLog.Insert(0, new TicketLogEntry { tick = Now, text = text, good = good });
+            while (ticketLog.Count > Tuning.TicketLogLength)
+            {
+                ticketLog.RemoveAt(ticketLog.Count - 1);
+            }
+        }
+
+        /// The single payout point for a ticket, called once per completed
+        /// "Handle ticket" job. The ticket leaves the inbox before anything is
+        /// paid, so a save made afterwards can never pay it again.
+        public void CompleteTicket(int ticketId, Pawn handler, Thing desk)
+        {
+            HouseTicket ticket = TicketById(ticketId);
+            if (ticket == null)
+            {
+                return;
+            }
+            tickets.Remove(ticket);
+
+            double social = InfluencerUtility.SocialLevelOf(handler);
+            double gain = Formulas.TicketPopularityGain(ticket.kind, social);
+            string gainText = InfluencerUtility.FormatNumber(gain, "0");
+            string result;
+            switch (ticket.kind)
+            {
+                case TicketKind.Sponsorship:
+                {
+                    int silver = Formulas.SponsorshipSilver(popularity, social);
+                    totalSilverEarned += silver;
+                    CompInfluencer handlerComp = handler.Influencer();
+                    if (handlerComp != null)
+                    {
+                        handlerComp.silverEarned += silver;
+                    }
+                    IntVec3 spot = desk != null && desk.Spawned ? desk.InteractionCell : handler.Position;
+                    InfluencerUtility.SpawnSilver(silver, spot, desk?.MapHeld ?? handler.MapHeld);
+                    result = "Rimfluence_RewardSponsorship".Translate(silver.ToString(), gainText);
+                    break;
+                }
+                case TicketKind.Collab:
+                {
+                    Pawn subject = ticket.subject;
+                    double followers = subject == null || ticket.SubjectGone ? 0.0 : InfluencerUtility.CollabGainPreview(subject);
+                    if (followers > 0.0)
+                    {
+                        InfluencerUtility.AddFollowers(subject, followers);
+                    }
+                    result = "Rimfluence_RewardCollab".Translate(InfluencerUtility.FormatCount(followers), subject?.LabelShort ?? "?", gainText);
+                    break;
+                }
+                default:
+                    result = "Rimfluence_RewardPopularity".Translate(gainText);
+                    break;
+            }
             popularity += gain;
-            lastPromotionGain = gain;
-            lastPromoterName = promoter.LabelShort;
-            totalPromotions++;
-            CompInfluencer comp = promoter.Influencer();
+            totalTickets++;
+            CompInfluencer comp = handler.Influencer();
             if (comp != null)
             {
-                comp.promotionsCompleted++;
+                comp.ticketsHandled++;
             }
+            AddLog("Rimfluence_TicketLogDone".Translate(ticket.Label, result), good: true);
             Messages.Message(
-                "Rimfluence_PromotionDone".Translate(promoter.LabelShort, InfluencerUtility.FormatNumber(gain, "0.0"), InfluencerUtility.FormatCount(popularity), InfluencerUtility.FormatMood(TotalMood)),
-                new LookTargets(promoter), MessageTypeDefOf.SilentInput);
-            return gain;
+                "Rimfluence_TicketDone".Translate(handler.LabelShort, ticket.Label, result, InfluencerUtility.FormatMood(TotalMood)),
+                new LookTargets(handler), MessageTypeDefOf.PositiveEvent, historical: false);
         }
 
         /// Called exactly once per completed "Edit content" job.
@@ -581,7 +846,11 @@ namespace Rimfluence
             {
                 popularity = Formulas.PopularityAfterDecay(popularity, Tuning.PopularityDecayIntervalTicks);
                 ValidateLeader();
-                StreamerComputerOwnership.RemoveInvalidOwners();
+                StationOwnership.RemoveInvalidOwners();
+            }
+            if (Now % Tuning.TicketCheckIntervalTicks == 0)
+            {
+                TickTickets();
             }
         }
 
@@ -593,8 +862,9 @@ namespace Rimfluence
             Scribe_Values.Look(ref editMood, "editMood", 0.0);
             Scribe_Values.Look(ref editExpiresTick, "editExpiresTick", -1);
             Scribe_Values.Look(ref lastEditorName, "lastEditorName");
-            Scribe_Values.Look(ref lastPromotionGain, "lastPromotionGain", 0.0);
-            Scribe_Values.Look(ref lastPromoterName, "lastPromoterName");
+            Scribe_Collections.Look(ref tickets, "tickets", LookMode.Deep);
+            Scribe_Values.Look(ref nextTicketId, "nextTicketId", 1);
+            Scribe_Collections.Look(ref ticketLog, "ticketLog", LookMode.Deep);
             Scribe_Values.Look(ref lastPodcastCompletedTick, "lastPodcastCompletedTick", -1);
             Scribe_Values.Look(ref nextSessionId, "nextSessionId", 1);
             // Only unfinished episodes are saved. A finished episode has already
@@ -615,7 +885,7 @@ namespace Rimfluence
             Scribe_Values.Look(ref totalSilverEarned, "totalSilverEarned", 0);
             Scribe_Values.Look(ref totalStreams, "totalStreams", 0);
             Scribe_Values.Look(ref totalPodcasts, "totalPodcasts", 0);
-            Scribe_Values.Look(ref totalPromotions, "totalPromotions", 0);
+            Scribe_Values.Look(ref totalTickets, "totalTickets", 0);
             Scribe_Values.Look(ref totalEdits, "totalEdits", 0);
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -625,6 +895,16 @@ namespace Rimfluence
                     sessions = new List<PodcastSession>();
                 }
                 sessions.RemoveAll(s => s == null);
+                if (tickets == null)
+                {
+                    tickets = new List<HouseTicket>();
+                }
+                tickets.RemoveAll(t => t == null);
+                if (ticketLog == null)
+                {
+                    ticketLog = new List<TicketLogEntry>();
+                }
+                ticketLog.RemoveAll(e => e == null);
             }
         }
 
@@ -633,6 +913,57 @@ namespace Rimfluence
         public void Debug_SetPopularity(double value)
         {
             popularity = Math.Max(0.0, value);
+        }
+
+        /// Used by the self-check: makes a pawn leader without a message.
+        public void Debug_SetLeaderSilently(Pawn pawn)
+        {
+            leader = pawn;
+        }
+
+        /// Used by the self-check: adds a test ticket without a message.
+        public HouseTicket Debug_AddTicketSilently(TicketKind kind)
+        {
+            return CreateTicket(kind, null);
+        }
+
+        /// Used by the self-check: removes a test ticket without logging it.
+        public void Debug_RemoveTicket(HouseTicket ticket)
+        {
+            tickets.Remove(ticket);
+        }
+
+        public void Debug_RestoreTicket(HouseTicket ticket)
+        {
+            if (ticket != null && !tickets.Contains(ticket))
+            {
+                tickets.Add(ticket);
+            }
+        }
+
+        /// Used by the self-check: sets the real inbox aside so the checks see
+        /// only their own test tickets.
+        public List<HouseTicket> Debug_TakeAllTickets()
+        {
+            List<HouseTicket> taken = new List<HouseTicket>(tickets);
+            tickets.Clear();
+            return taken;
+        }
+
+        public void Debug_PutBackTickets(List<HouseTicket> taken)
+        {
+            foreach (HouseTicket t in taken)
+            {
+                Debug_RestoreTicket(t);
+            }
+        }
+
+        public void Debug_ExpireAllTickets()
+        {
+            foreach (HouseTicket t in tickets)
+            {
+                t.expiresTick = Now;
+            }
         }
 
         public void Debug_ResetPodcastCooldown()

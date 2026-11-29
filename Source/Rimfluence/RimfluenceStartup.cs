@@ -11,6 +11,7 @@ namespace Rimfluence
     public static class RimfluenceStartup
     {
         public static readonly Texture2D PodcastIcon = ContentFinder<Texture2D>.Get("UI/Rimfluence/Podcast");
+        public static readonly Texture2D TicketsIcon = ContentFinder<Texture2D>.Get("UI/Rimfluence/Tickets");
 
         static RimfluenceStartup()
         {

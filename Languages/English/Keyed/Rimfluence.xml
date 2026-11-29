@@ -19,7 +19,6 @@
   <Rimfluence_MilestoneReached>{0} reached Rimfluence milestone {1} ({2}, {3} followers). Market value bonus is now +{4} silver.</Rimfluence_MilestoneReached>
   <Rimfluence_MilestoneReachedMulti>{0} crossed {5} milestones at once and reached Rimfluence milestone {1} ({2}, {3} followers). Market value bonus is now +{4} silver.</Rimfluence_MilestoneReachedMulti>
   <Rimfluence_StreamFinished>{0} finished a stream: +{1} followers and {2} silver for the colony (paid on a starting audience of {3}).</Rimfluence_StreamFinished>
-  <Rimfluence_PromotionDone>{0} promoted the house: popularity +{1} (now {2}). House buff: {3} mood.</Rimfluence_PromotionDone>
   <Rimfluence_EditDone>{0} edited content: {1} mood on the house buff for {2}. House buff now {3} mood.</Rimfluence_EditDone>
   <Rimfluence_LeaderAppointed>{0} is now the leader of the Rimfluence house.</Rimfluence_LeaderAppointed>
   <Rimfluence_LeaderRemoved>{0} is no longer the leader of the Rimfluence house.</Rimfluence_LeaderRemoved>
@@ -30,6 +29,32 @@
   <Rimfluence_PodcastGuestLate>{0} did not reach the table in time and misses this episode.</Rimfluence_PodcastGuestLate>
   <Rimfluence_PodcastCancelled>Podcast cancelled: {0}.</Rimfluence_PodcastCancelled>
 
+  <!-- House tickets -->
+  <Rimfluence_TicketFanMail>Fan mail</Rimfluence_TicketFanMail>
+  <Rimfluence_TicketInterview>Press interview</Rimfluence_TicketInterview>
+  <Rimfluence_TicketSponsorship>Sponsorship offer</Rimfluence_TicketSponsorship>
+  <Rimfluence_TicketCollab>Collab request for {0}</Rimfluence_TicketCollab>
+  <Rimfluence_TicketCrisis>PR crisis</Rimfluence_TicketCrisis>
+  <Rimfluence_TicketFanMailDesc>A sack of letters and messages from fans. Quick to answer, and fans love a reply.</Rimfluence_TicketFanMailDesc>
+  <Rimfluence_TicketInterviewDesc>A news outlet wants to talk about the house. Takes a while, but it is the best publicity there is.</Rimfluence_TicketInterviewDesc>
+  <Rimfluence_TicketSponsorshipDesc>A brand wants a shout-out. Pays silver, more when the house is popular, and expires quickly.</Rimfluence_TicketSponsorshipDesc>
+  <Rimfluence_TicketCollabDesc>Another creator wants to feature {0}. Handling it gives {0} as many followers as one of their streams.</Rimfluence_TicketCollabDesc>
+  <Rimfluence_TicketCrisisDesc>A clip went viral for the wrong reasons. Handle it before it expires, or the house loses {0} of its popularity. Dismissing it counts as ignoring it.</Rimfluence_TicketCrisisDesc>
+  <Rimfluence_RewardPopularity>+{0} popularity</Rimfluence_RewardPopularity>
+  <Rimfluence_RewardSponsorship>{0} silver, +{1} popularity</Rimfluence_RewardSponsorship>
+  <Rimfluence_RewardCollab>+{0} followers for {1}, +{2} popularity</Rimfluence_RewardCollab>
+  <Rimfluence_RewardCrisis>+{0} popularity (ignored: -{1} popularity)</Rimfluence_RewardCrisis>
+  <Rimfluence_TicketArrived>New house ticket: {0} (due in {1}).</Rimfluence_TicketArrived>
+  <Rimfluence_TicketCrisisArrived>PR crisis! A clip of the house went viral for the wrong reasons. The house leader has {0} to handle it at the house manager desk, or the house loses {1} popularity.</Rimfluence_TicketCrisisArrived>
+  <Rimfluence_TicketCrisisIgnored>The PR crisis was not handled: the house lost {0} popularity. House buff now {1} mood.</Rimfluence_TicketCrisisIgnored>
+  <Rimfluence_TicketExpired>House ticket expired: {0}.</Rimfluence_TicketExpired>
+  <Rimfluence_TicketDone>{0} handled a ticket ({1}): {2}. House buff now {3} mood.</Rimfluence_TicketDone>
+  <Rimfluence_TicketLogDone>{0}: {1}</Rimfluence_TicketLogDone>
+  <Rimfluence_TicketLogExpired>{0}: expired</Rimfluence_TicketLogExpired>
+  <Rimfluence_TicketLogDismissed>{0}: dismissed</Rimfluence_TicketLogDismissed>
+  <Rimfluence_TicketLogWithdrawn>{0}: withdrawn</Rimfluence_TicketLogWithdrawn>
+  <Rimfluence_TicketLogCrisisIgnored>PR crisis ignored: -{0} popularity</Rimfluence_TicketLogCrisisIgnored>
+
   <!-- Reasons (lower case: shown after "Cannot ...:" or inside other sentences) -->
   <Rimfluence_NoPower>no power</Rimfluence_NoPower>
   <Rimfluence_StreamUnavailable>not available</Rimfluence_StreamUnavailable>
@@ -37,12 +62,16 @@
   <Rimfluence_StreamInUse>{0} is using it</Rimfluence_StreamInUse>
   <Rimfluence_NoPath>no path</Rimfluence_NoPath>
   <Rimfluence_AssignedTo>assigned to {0}</Rimfluence_AssignedTo>
-  <Rimfluence_ContentStillFresh>the content is still fresh ({0} left)</Rimfluence_ContentStillFresh>
+  <Rimfluence_WrongStation>not a {0}</Rimfluence_WrongStation>
+  <Rimfluence_PawnMissingCapacity>{0} lacks {1}</Rimfluence_PawnMissingCapacity>
+  <Rimfluence_PawnIncapableArtistic>{0} is incapable of artistic work</Rimfluence_PawnIncapableArtistic>
+  <Rimfluence_TicketNeedLeader>appoint a house leader in the Rimfluence tab first</Rimfluence_TicketNeedLeader>
+  <Rimfluence_TicketLeaderOnly>only the house leader ({0}) works at this desk</Rimfluence_TicketLeaderOnly>
+  <Rimfluence_TicketNoneOpen>no open tickets</Rimfluence_TicketNoneOpen>
   <Rimfluence_PodcastSamePawn>the guest must be a different pawn from the host</Rimfluence_PodcastSamePawn>
   <Rimfluence_PodcastAlreadyActive>an episode is already being recorded</Rimfluence_PodcastAlreadyActive>
   <Rimfluence_PodcastCooldown>the house can record its next episode in {0}</Rimfluence_PodcastCooldown>
-  <Rimfluence_PodcastCouldNotOrder>could not send both pawns to the computer</Rimfluence_PodcastCouldNotOrder>
-  <Rimfluence_NoComputer>not a streamer computer</Rimfluence_NoComputer>
+  <Rimfluence_PodcastCouldNotOrder>could not send everyone to the table</Rimfluence_PodcastCouldNotOrder>
   <Rimfluence_PodcastNoTable>choose a table</Rimfluence_PodcastNoTable>
   <Rimfluence_PodcastChooseHost>choose a host</Rimfluence_PodcastChooseHost>
   <Rimfluence_PodcastChooseGuests>choose at least one guest</Rimfluence_PodcastChooseGuests>
@@ -51,7 +80,7 @@
   <Rimfluence_PodcastCancelTable>the table is gone</Rimfluence_PodcastCancelTable>
   <Rimfluence_PodcastCancelNoGuests>no guests are left</Rimfluence_PodcastCancelNoGuests>
   <Rimfluence_PodcastCancelLeft>{0} left the recording</Rimfluence_PodcastCancelLeft>
-  <Rimfluence_PodcastCancelTimeout>the host and guest did not both get into place in time</Rimfluence_PodcastCancelTimeout>
+  <Rimfluence_PodcastCancelTimeout>the host, or every guest, did not get into place in time</Rimfluence_PodcastCancelTimeout>
   <Rimfluence_PawnUnavailable>{0} is not available</Rimfluence_PawnUnavailable>
   <Rimfluence_PawnOtherMap>{0} is on another map</Rimfluence_PawnOtherMap>
   <Rimfluence_PawnDowned>{0} is downed</Rimfluence_PawnDowned>
@@ -64,12 +93,40 @@
   <Rimfluence_StreamAt>Stream at {0}</Rimfluence_StreamAt>
   <Rimfluence_CannotStream>Cannot stream at {0}: {1}</Rimfluence_CannotStream>
   <Rimfluence_AlreadyStreaming>{0} is already streaming here</Rimfluence_AlreadyStreaming>
+  <Rimfluence_EditAt>Edit content at {0}</Rimfluence_EditAt>
+  <Rimfluence_CannotEdit>Cannot edit content at {0}: {1}</Rimfluence_CannotEdit>
+  <Rimfluence_AlreadyEditing>{0} is already editing here</Rimfluence_AlreadyEditing>
 
-  <!-- Stream schedule view -->
+  <!-- Schedule view -->
   <Rimfluence_ViewInfluencers>Influencers</Rimfluence_ViewInfluencers>
-  <Rimfluence_ViewSchedule>Stream schedule</Rimfluence_ViewSchedule>
-  <Rimfluence_ScheduleHelp>Click or drag across hours to set when each colonist streams (gold outline = their current hour). During stream hours a colonist streams back-to-back, overriding their normal schedule. They use their own computer if one is assigned to them (Set owner on the computer), otherwise the nearest free, powered unassigned one. They still eat when hungry and go to bed when very tired. With no free computer they carry on as usual.</Rimfluence_ScheduleHelp>
-  <Rimfluence_ScheduleHours>{0} h/day</Rimfluence_ScheduleHours>
+  <Rimfluence_ViewSchedule>Schedule</Rimfluence_ViewSchedule>
+  <Rimfluence_ViewTickets>Tickets ({0})</Rimfluence_ViewTickets>
+  <Rimfluence_ScheduleHelp>Pick Stream, Edit or Off, then click or drag across hours to paint each colonist's day (gold outline = their current hour). During Stream hours a colonist streams back-to-back at their own computer, or the nearest free, powered unassigned one. During Edit hours they edit content at their own editor desk, or the nearest free unassigned one. Both override the normal schedule, but colonists still eat when hungry and go to bed when very tired. With no free station they carry on as usual. Set owner on a computer or editor desk to reserve it for one colonist.</Rimfluence_ScheduleHelp>
+  <Rimfluence_ScheduleHours>{0} h</Rimfluence_ScheduleHours>
+  <Rimfluence_ScheduleHoursTip>{0} stream hours and {1} edit hours per day.</Rimfluence_ScheduleHoursTip>
+  <Rimfluence_BrushStream>Stream</Rimfluence_BrushStream>
+  <Rimfluence_BrushEdit>Edit</Rimfluence_BrushEdit>
+  <Rimfluence_BrushOff>Off</Rimfluence_BrushOff>
+
+  <!-- Tickets view -->
+  <Rimfluence_TicketsHelp>Tickets arrive about four times a day while the house has a leader and a house manager desk, up to {0} at a time. Only the leader handles them, at the manager desk, using the Managing work type: pinned tickets first, then the one that expires soonest. Rewards grow with the leader's Social. An expired ticket is lost, and an ignored PR crisis costs popularity.</Rimfluence_TicketsHelp>
+  <Rimfluence_TicketsWorking>{0} is working on: {1}.</Rimfluence_TicketsWorking>
+  <Rimfluence_ColTicket>Ticket</Rimfluence_ColTicket>
+  <Rimfluence_ColReward>Reward if {0} handles it now</Rimfluence_ColReward>
+  <Rimfluence_ColRewardNoLeader>Reward (no leader appointed)</Rimfluence_ColRewardNoLeader>
+  <Rimfluence_ColWork>Work</Rimfluence_ColWork>
+  <Rimfluence_ColDue>Due in</Rimfluence_ColDue>
+  <Rimfluence_TicketsNone>No open tickets.</Rimfluence_TicketsNone>
+  <Rimfluence_TicketsRecent>Recent</Rimfluence_TicketsRecent>
+  <Rimfluence_TicketsAgo>{0} ago</Rimfluence_TicketsAgo>
+  <Rimfluence_TicketPinnedTag>[pinned]</Rimfluence_TicketPinnedTag>
+  <Rimfluence_TicketInProgress>in progress</Rimfluence_TicketInProgress>
+  <Rimfluence_TicketPin>Pin</Rimfluence_TicketPin>
+  <Rimfluence_TicketUnpin>Unpin</Rimfluence_TicketUnpin>
+  <Rimfluence_TicketPinTip>Pinned tickets are handled before all others.</Rimfluence_TicketPinTip>
+  <Rimfluence_TicketDismiss>Dismiss</Rimfluence_TicketDismiss>
+  <Rimfluence_TicketDismissTip>Reject this ticket. It leaves the inbox with no reward.</Rimfluence_TicketDismissTip>
+  <Rimfluence_TicketDismissCrisisTip>Dismissing a PR crisis counts as ignoring it: the house loses {0} popularity right away.</Rimfluence_TicketDismissCrisisTip>
   <Rimfluence_ScheduleCopy>Copy</Rimfluence_ScheduleCopy>
   <Rimfluence_SchedulePaste>Paste</Rimfluence_SchedulePaste>
   <Rimfluence_ScheduleClear>Clear</Rimfluence_ScheduleClear>
@@ -81,13 +138,22 @@
   <!-- Job reports -->
   <Rimfluence_ReportHosting>hosting a podcast with {0} guest(s).</Rimfluence_ReportHosting>
   <Rimfluence_ReportGuesting>guesting on {0}'s podcast.</Rimfluence_ReportGuesting>
+  <Rimfluence_ReportTicket>handling a ticket: {0}.</Rimfluence_ReportTicket>
 
   <!-- Streamer computer gizmos and inspect string -->
-  <Rimfluence_AssignComputerDesc>Assign this streamer computer to one colonist. They stream here during their stream hours, and nobody else can stream at it. Each colonist can own one computer; colonists without their own use unassigned computers. Podcasts here need the owner as host or guest.</Rimfluence_AssignComputerDesc>
+  <Rimfluence_AssignComputerDesc>Assign this streamer computer to one colonist. They stream here during their Stream hours, and nobody else can stream at it. Each colonist can own one computer; colonists without their own use unassigned computers.</Rimfluence_AssignComputerDesc>
+  <Rimfluence_AssignEditorDeskDesc>Assign this editor desk to one colonist. They edit here during their Edit hours, and nobody else can edit at it. Each colonist can own one editor desk; colonists without their own use unassigned desks.</Rimfluence_AssignEditorDeskDesc>
   <Rimfluence_RecordPodcastGizmo>Record podcast</Rimfluence_RecordPodcastGizmo>
   <Rimfluence_RecordPodcastGizmoDesc>Record a podcast at this table with a host and any number of guests. The episode uses the whole room: participants take chairs at the table first, then other chairs in the room, then stand.</Rimfluence_RecordPodcastGizmoDesc>
   <Rimfluence_InspectRecording>Podcast: {0} recording with {1} guest(s) ({2})</Rimfluence_InspectRecording>
   <Rimfluence_InspectGathering>Podcast: {0} and {1} guest(s) taking their seats</Rimfluence_InspectGathering>
+  <Rimfluence_TicketsGizmo>Ticket inbox ({0})</Rimfluence_TicketsGizmo>
+  <Rimfluence_TicketsGizmoDesc>Open the house's ticket inbox in the Rimfluence tab. The house leader handles tickets at this desk, pinned tickets first, then the one that expires soonest.</Rimfluence_TicketsGizmoDesc>
+  <Rimfluence_DeskNoLeader>No house leader: nobody can work here and no tickets arrive. Appoint one in the Rimfluence tab.</Rimfluence_DeskNoLeader>
+  <Rimfluence_DeskNoLeaderShort>No leader</Rimfluence_DeskNoLeaderShort>
+  <Rimfluence_DeskLeader>House leader: {0}. Open tickets: {1}</Rimfluence_DeskLeader>
+  <Rimfluence_DeskWorking>Working on: {0}</Rimfluence_DeskWorking>
+  <Rimfluence_DeskNext>Next: {0} (due in {1})</Rimfluence_DeskNext>
 
   <!-- Podcast dialog -->
   <Rimfluence_PodcastDialogTitle>Record a podcast</Rimfluence_PodcastDialogTitle>
@@ -105,24 +171,32 @@
   <Rimfluence_PodcastNoCandidates>No available colonists</Rimfluence_PodcastNoCandidates>
   <Rimfluence_PodcastPreviewSilver>Colony earns {0} silver (solo streams by all {2} participants would pay {1})</Rimfluence_PodcastPreviewSilver>
   <Rimfluence_PodcastStart>Record episode</Rimfluence_PodcastStart>
-  <Rimfluence_PodcastNoMap>Open a map with a streamer computer first.</Rimfluence_PodcastNoMap>
+  <Rimfluence_PodcastNoMap>Open a colony map first.</Rimfluence_PodcastNoMap>
   <Rimfluence_FollowersShort>{0} followers</Rimfluence_FollowersShort>
 
   <!-- Rimfluence tab: house panel -->
   <Rimfluence_TabTitle>Rimfluence house</Rimfluence_TabTitle>
-  <Rimfluence_TabPopularity>Popularity: {0} (fades {1} per day without promotion)</Rimfluence_TabPopularity>
+  <Rimfluence_TabPopularity>Popularity: {0} (fades {1} per day)</Rimfluence_TabPopularity>
   <Rimfluence_TabBuff>Colony buff: {0} mood for every colonist</Rimfluence_TabBuff>
   <Rimfluence_TabBuffPopularity>from popularity: {0} (approaches {1} as popularity grows)</Rimfluence_TabBuffPopularity>
   <Rimfluence_TabBuffEdit>from editing: {0} (edited by {1}, {2} left)</Rimfluence_TabBuffEdit>
   <Rimfluence_TabBuffNoEdit>from editing: none. An edit at the editor desk adds a bonus for {0}.</Rimfluence_TabBuffNoEdit>
-  <Rimfluence_TabLastPromotion>Last promotion: +{0} popularity by {1}</Rimfluence_TabLastPromotion>
-  <Rimfluence_TabTotals>House totals: {0} silver earned, {1} streams, {2} podcasts, {3} promotions, {4} edits</Rimfluence_TabTotals>
+  <Rimfluence_TabLastTicket>Last ticket: {0} ({1} ago)</Rimfluence_TabLastTicket>
+  <Rimfluence_TabTotals>House totals: {0} silver earned, {1} streams, {2} podcasts, {3} tickets, {4} edits</Rimfluence_TabTotals>
   <Rimfluence_TabLeader>Leader: {0}</Rimfluence_TabLeader>
   <Rimfluence_TabNoLeader>none</Rimfluence_TabNoLeader>
   <Rimfluence_TabAppointLeader>Appoint leader</Rimfluence_TabAppointLeader>
   <Rimfluence_TabReplaceLeader>Replace leader</Rimfluence_TabReplaceLeader>
   <Rimfluence_TabRemoveLeader>Remove leader</Rimfluence_TabRemoveLeader>
-  <Rimfluence_TabLeaderEffect>While a leader is appointed, every promotion gives {0} more popularity. This appointment is separate from Ideology roles.</Rimfluence_TabLeaderEffect>
+  <Rimfluence_TabLeaderEffect>Only the leader works the house manager desk, handling the house's ticket inbox. This appointment is separate from Ideology roles.</Rimfluence_TabLeaderEffect>
+  <Rimfluence_TabLeaderCannotManage>{0} is incapable of managing (social work), so tickets will pile up and expire.</Rimfluence_TabLeaderCannotManage>
+  <Rimfluence_TabLeaderManagingOff>Managing is off for {0} in the Work tab, so tickets will wait until it is turned on.</Rimfluence_TabLeaderManagingOff>
+  <Rimfluence_TabLeaderOptionIncapable>{0} (incapable of managing)</Rimfluence_TabLeaderOptionIncapable>
+  <Rimfluence_TabTicketsNoLeader>Tickets: appoint a leader to start receiving them</Rimfluence_TabTicketsNoLeader>
+  <Rimfluence_TabTicketsNoDesk>Tickets: build a house manager desk to start receiving them</Rimfluence_TabTicketsNoDesk>
+  <Rimfluence_TabTicketsEmpty>Tickets: inbox empty</Rimfluence_TabTicketsEmpty>
+  <Rimfluence_TabTicketsOpen>Tickets: {0} open, next due in {1}</Rimfluence_TabTicketsOpen>
+  <Rimfluence_TabOpenTickets>Ticket inbox</Rimfluence_TabOpenTickets>
   <Rimfluence_TabRecordPodcast>Record podcast...</Rimfluence_TabRecordPodcast>
   <Rimfluence_TabPodcastRecording>Podcast: {0} recording with {1} guest(s) ({2})</Rimfluence_TabPodcastRecording>
   <Rimfluence_TabPodcastGathering>Podcast: {0} and {1} guest(s) taking their seats</Rimfluence_TabPodcastGathering>
@@ -148,12 +222,16 @@
   <Rimfluence_SilverAmount>{0} silver</Rimfluence_SilverAmount>
   <Rimfluence_MaxMilestone>All milestones reached</Rimfluence_MaxMilestone>
   <Rimfluence_MarketValueTip>This pawn's in-game market value, including +{0} silver from Rimfluence milestones.</Rimfluence_MarketValueTip>
-  <Rimfluence_TipPawn>{0}\n\nStreams: {1}\nPodcasts: {2}\nPromotions: {3}\nEdits: {4}\n\n{5}\n\nClick to select.</Rimfluence_TipPawn>
+  <Rimfluence_TipPawn>{0}\n\nStreams: {1}\nPodcasts: {2}\nTickets handled: {3}\nEdits: {4}\n\n{5}\n\nClick to select.</Rimfluence_TipPawn>
   <Rimfluence_TipSchedule>Stream hours: {0} ({1} h/day).</Rimfluence_TipSchedule>
-  <Rimfluence_TipNoSchedule>No stream hours yet. Paint some in the Stream schedule view.</Rimfluence_TipNoSchedule>
+  <Rimfluence_TipEditSchedule>Edit hours: {0} ({1} h/day).</Rimfluence_TipEditSchedule>
+  <Rimfluence_TipNoSchedule>No stream or edit hours yet. Paint some in the Schedule view.</Rimfluence_TipNoSchedule>
   <Rimfluence_TipStreamingNow>Streaming right now.</Rimfluence_TipStreamingNow>
+  <Rimfluence_TipEditingNow>Editing right now.</Rimfluence_TipEditingNow>
   <Rimfluence_TipOwnComputer>Streams at their own computer (at {0}, {1}).</Rimfluence_TipOwnComputer>
   <Rimfluence_TipSharedComputer>No computer of their own: uses any unassigned streamer computer.</Rimfluence_TipSharedComputer>
+  <Rimfluence_TipOwnEditorDesk>Edits at their own editor desk (at {0}, {1}).</Rimfluence_TipOwnEditorDesk>
+  <Rimfluence_TipSharedEditorDesk>No editor desk of their own: uses any unassigned editor desk.</Rimfluence_TipSharedEditorDesk>
   <Rimfluence_TipScaling>Follower gain uses this pawn's own Beauty and Social:\n  Beauty {0}: x{1} (counts up to {2})\n  Social {3}: x{4} (no cap)\n\nNext stream right now: +{5} followers, {6} silver.</Rimfluence_TipScaling>
   <Rimfluence_MilestoneWindowTitle>Rimfluence milestones</Rimfluence_MilestoneWindowTitle>
 

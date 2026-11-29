@@ -127,6 +127,21 @@ namespace Rimfluence
                 && Formulas.MilestoneIndexFor(Tuning.Milestones[9].followers + 1) == 9
                 && Formulas.MilestoneIndexFor(double.MaxValue) == Tuning.Milestones.Length - 1;
             Check("Highest threshold reached is used, even when several are crossed at once", multiCross);
+
+            bool ticketsHelp = true;
+            foreach (TicketKind kind in Enum.GetValues(typeof(TicketKind)))
+            {
+                ticketsHelp &= Formulas.TicketPopularityGain(kind, 0) > 0 && Formulas.TicketPopularityGain(kind, 12) > Formulas.TicketPopularityGain(kind, 6);
+            }
+            Check("Every handled ticket raises popularity, more with a more social leader", ticketsHelp);
+            Check("Sponsorship silver grows with popularity; an ignored PR crisis costs popularity",
+                Formulas.SponsorshipSilver(2000, 8) > Formulas.SponsorshipSilver(200, 8) && Formulas.CrisisPenalty(1000) > 0);
+            bool noEarlyCrisis = true;
+            for (double roll = 0.0; roll < 1.0; roll += 0.01)
+            {
+                noEarlyCrisis &= Formulas.PickTicketKind(roll, 0, true) != TicketKind.Crisis && Formulas.PickTicketKind(roll, 0, true) != TicketKind.Sponsorship;
+            }
+            Check("A new house (popularity 0) gets no PR crises or sponsorship offers", noEarlyCrisis);
         }
 
         // ---- Market value --------------------------------------------------------
@@ -245,28 +260,61 @@ namespace Rimfluence
             }
             Note("Test spot: " + center + ", tester: " + tester.LabelShort + ".");
 
-            // The computer has no work giver: streaming follows the stream schedule,
-            // so it is checked through the same rules the schedule and the
-            // right-click order use (InfluencerUtility.StreamProblem).
+            // The computer and the editor desk have no work giver: they follow the
+            // schedule, so they are checked through the same rules the schedule
+            // and the right-click orders use (InfluencerUtility.StationProblem).
+            // The manager desk is checked through its work giver, with the tester
+            // made leader for the moment and one test ticket in the inbox.
             var stations = new (ThingDef def, WorkGiverDef giver, JobDef job)[]
             {
                 (RimfluenceDefOf.Rimfluence_StreamerComputer, null, RimfluenceDefOf.Rimfluence_Stream),
-                (RimfluenceDefOf.Rimfluence_ManagerDesk, RimfluenceDefOf.Rimfluence_PromoteWork, RimfluenceDefOf.Rimfluence_PromoteHouse),
-                (RimfluenceDefOf.Rimfluence_EditorDesk, RimfluenceDefOf.Rimfluence_EditWork, RimfluenceDefOf.Rimfluence_EditContent),
+                (RimfluenceDefOf.Rimfluence_ManagerDesk, RimfluenceDefOf.Rimfluence_TicketWork, RimfluenceDefOf.Rimfluence_HandleTicket),
+                (RimfluenceDefOf.Rimfluence_EditorDesk, null, RimfluenceDefOf.Rimfluence_EditContent),
             };
+
+            GameComponent_Rimfluence house = GameComponent_Rimfluence.Instance;
+            Pawn savedLeader = house.Leader;
+            List<HouseTicket> realTickets = house.Debug_TakeAllTickets();
+            HouseTicket testTicket = null;
+            InfluencerUtility.SelfCheckRunning = true;
+            try
+            {
+                house.Debug_SetLeaderSilently(tester);
+                testTicket = house.Debug_AddTicketSilently(TicketKind.FanMail);
+                foreach (var station in stations)
+                {
+                    Pawn user = AbleUser(colonists, tester, station.def);
+                    if (user == null)
+                    {
+                        Note("No colonist here can use the " + station.def.label + ": its rotation checks were skipped.");
+                        continue;
+                    }
+                    for (int r = 0; r < 4; r++)
+                    {
+                        CheckOneRotation(map, user, center, station.def, station.giver, station.job, new Rot4(r));
+                    }
+                }
+                Section("House manager desk and tickets");
+                CheckManagerDesk(map, colonists, tester, center, testTicket);
+            }
+            finally
+            {
+                if (testTicket != null)
+                {
+                    house.Debug_RemoveTicket(testTicket);
+                }
+                house.Debug_PutBackTickets(realTickets);
+                house.Debug_SetLeaderSilently(savedLeader);
+                InfluencerUtility.SelfCheckRunning = false;
+            }
 
             InfluencerUtility.SelfCheckRunning = true;
             try
             {
-                foreach (var station in stations)
-                {
-                    for (int r = 0; r < 4; r++)
-                    {
-                        CheckOneRotation(map, tester, center, station.def, station.giver, station.job, new Rot4(r));
-                    }
-                }
-                Section("Stream schedule");
-                CheckStreamSchedule(map, tester, center);
+                Section("Schedule: Stream hours");
+                CheckSchedule(map, colonists, tester, center, ScheduleActivity.Stream);
+                Section("Schedule: Edit hours");
+                CheckSchedule(map, colonists, tester, center, ScheduleActivity.Edit);
             }
             finally
             {
@@ -274,85 +322,157 @@ namespace Rimfluence
             }
         }
 
-        private static void CheckStreamSchedule(Map map, Pawn tester, IntVec3 center)
+        /// The tester, or another able colonist, who is physically able to use this
+        /// kind of station (editing needs sight, manipulation and artistic work).
+        private static Pawn AbleUser(List<Pawn> colonists, Pawn tester, ThingDef def)
         {
-            CompInfluencer comp = tester.Influencer();
-            if (comp == null)
+            if (def == RimfluenceDefOf.Rimfluence_ManagerDesk || InfluencerUtility.CapabilityProblem(tester, def) == null)
             {
-                Note(tester.LabelShort + " has no follower data: skipped.");
-                return;
+                return tester;
             }
-            int savedMask = comp.streamHourMask;
-            Thing computer = ThingMaker.MakeThing(RimfluenceDefOf.Rimfluence_StreamerComputer);
-            computer.SetFaction(Faction.OfPlayer);
-            GenSpawn.Spawn(computer, center, map, Rot4.North, WipeMode.Vanish);
+            return colonists.FirstOrDefault(p => !p.Downed && !p.InMentalState && InfluencerUtility.CapabilityProblem(p, def) == null);
+        }
+
+        private static void CheckManagerDesk(Map map, List<Pawn> colonists, Pawn leader, IntVec3 center, HouseTicket testTicket)
+        {
+            GameComponent_Rimfluence house = GameComponent_Rimfluence.Instance;
+            Thing desk = ThingMaker.MakeThing(RimfluenceDefOf.Rimfluence_ManagerDesk);
+            desk.SetFaction(Faction.OfPlayer);
+            GenSpawn.Spawn(desk, center, map, Rot4.North, WipeMode.Vanish);
+            List<HouseTicket> extra = new List<HouseTicket>();
             try
             {
-                JobGiver_StreamOnSchedule giver = new JobGiver_StreamOnSchedule();
-                int hour = GenLocalDate.HourOfDay(tester);
-
-                comp.streamHourMask = 0;
-                Check("With no stream hours, the schedule never sends " + tester.LabelShort + " to stream",
-                    giver.GetPriority(tester) == 0f && giver.TryIssueJobPackage(tester, default(JobIssueParams)).Job == null);
-
-                comp.streamHourMask = 1 << ((hour + 1) % 24);
-                Check("Outside " + tester.LabelShort + "'s stream hours, the schedule stays idle", giver.GetPriority(tester) == 0f);
-
-                comp.streamHourMask = 1 << hour;
-                Need_Rest rest = tester.needs?.rest;
-                if (rest != null && rest.CurLevel < Tuning.StreamScheduleMinRest)
+                WorkGiver_Scanner worker = (WorkGiver_Scanner)RimfluenceDefOf.Rimfluence_TicketWork.Worker;
+                Pawn other = colonists.FirstOrDefault(p => p != leader && !p.Downed && !p.InMentalState);
+                if (other == null)
                 {
-                    Note(tester.LabelShort + " is very tired, so the schedule yields to sleep: priority check skipped.");
+                    Note("Needs a second colonist to check that non-leaders are refused.");
                 }
                 else
                 {
-                    Check("During a stream hour the schedule outranks scheduled work (" + Tuning.StreamSchedulePriority + " > 9.0, below hungry 9.5)",
-                        giver.GetPriority(tester) == Tuning.StreamSchedulePriority);
+                    JobFailReason.Clear();
+                    bool offered = worker.HasJobOnThing(other, desk, forced: true);
+                    bool skipped = worker.ShouldSkip(other, forced: false);
+                    Check("The desk refuses " + other.LabelShort + " (not the leader), with a reason, and never gives them the job on its own",
+                        !offered && JobFailReason.HaveReason && skipped,
+                        offered ? "job offered" : (JobFailReason.HaveReason ? null : "no reason given"));
                 }
-                Job job = giver.TryIssueJobPackage(tester, default(JobIssueParams)).Job;
-                Check("During a stream hour " + tester.LabelShort + " is given a stream job, with no cooldown",
-                    job != null && job.def == RimfluenceDefOf.Rimfluence_Stream,
-                    job == null ? "no job (" + (InfluencerUtility.StreamProblem(tester, computer, false) ?? "no reachable computer") + ")" : job.def.defName);
+
+                house.Debug_RemoveTicket(testTicket);
+                JobFailReason.Clear();
+                bool emptyOffered = worker.HasJobOnThing(leader, desk, forced: true);
+                Check("With an empty inbox the leader gets no ticket job", !emptyOffered && worker.ShouldSkip(leader, forced: false));
+                house.Debug_RestoreTicket(testTicket);
+
+                // Handling order: pinned first, then soonest to expire.
+                HouseTicket late = house.Debug_AddTicketSilently(TicketKind.Interview);
+                HouseTicket soon = house.Debug_AddTicketSilently(TicketKind.FanMail);
+                extra.Add(late);
+                extra.Add(soon);
+                late.expiresTick = Find.TickManager.TicksGame + 50000;
+                soon.expiresTick = Find.TickManager.TicksGame + 10;
+                testTicket.expiresTick = Find.TickManager.TicksGame + 60000;
+                Check("Without pins, the leader takes the ticket that expires soonest", house.NextTicket == soon);
+                late.pinned = true;
+                Check("A pinned ticket is taken before every unpinned one", house.NextTicket == late);
+            }
+            finally
+            {
+                foreach (HouseTicket t in extra)
+                {
+                    house.Debug_RemoveTicket(t);
+                }
+                if (!desk.Destroyed)
+                {
+                    desk.Destroy(DestroyMode.Vanish);
+                }
+            }
+        }
+
+        private static void CheckSchedule(Map map, List<Pawn> colonists, Pawn tester, IntVec3 center, ScheduleActivity activity)
+        {
+            ThingDef def = InfluencerUtility.StationFor(activity);
+            Pawn user = AbleUser(colonists, tester, def);
+            CompInfluencer comp = user?.Influencer();
+            if (comp == null)
+            {
+                Note("No colonist here can use the " + def.label + ": skipped.");
+                return;
+            }
+            string what = activity == ScheduleActivity.Stream ? "stream" : "edit";
+            int savedStream = comp.streamHourMask;
+            int savedEdit = comp.editHourMask;
+            Thing station = ThingMaker.MakeThing(def);
+            station.SetFaction(Faction.OfPlayer);
+            GenSpawn.Spawn(station, center, map, Rot4.North, WipeMode.Vanish);
+            try
+            {
+                JobGiver_RimfluenceSchedule giver = new JobGiver_RimfluenceSchedule();
+                JobDef expectedJob = InfluencerUtility.MakeStationJob(station).def;
+                int hour = GenLocalDate.HourOfDay(user);
+
+                comp.ClearSchedule();
+                Check("With an empty schedule, " + user.LabelShort + " is never sent to " + what,
+                    giver.GetPriority(user) == 0f && giver.TryIssueJobPackage(user, default(JobIssueParams)).Job == null);
+
+                comp.SetActivity((hour + 1) % 24, activity);
+                Check("Outside " + user.LabelShort + "'s " + what + " hours, the schedule stays idle", giver.GetPriority(user) == 0f);
+
+                comp.ClearSchedule();
+                comp.SetActivity(hour, activity);
+                Need_Rest rest = user.needs?.rest;
+                if (rest != null && rest.CurLevel < Tuning.ScheduleMinRest)
+                {
+                    Note(user.LabelShort + " is very tired, so the schedule yields to sleep: priority check skipped.");
+                }
+                else
+                {
+                    Check("During a " + what + " hour the schedule outranks scheduled work (" + Tuning.SchedulePriority + " > 9.0, below hungry 9.5)",
+                        giver.GetPriority(user) == Tuning.SchedulePriority);
+                }
+                Job job = giver.TryIssueJobPackage(user, default(JobIssueParams)).Job;
+                Check("During a " + what + " hour " + user.LabelShort + " is given a " + expectedJob.label + " job, with no cooldown",
+                    job != null && job.def == expectedJob,
+                    job == null ? "no job (" + (InfluencerUtility.StationProblem(user, station, def, false) ?? "no reachable " + def.label) + ")" : job.def.defName);
 
                 // Ownership. ForceAdd/ForceRemove only touch the temporary test
-                // computer, so nobody's real assignment changes.
-                CompAssignableToPawn_StreamerComputer ownership = computer.TryGetComp<CompAssignableToPawn_StreamerComputer>();
-                Pawn other = map.mapPawns.FreeColonistsSpawned.FirstOrDefault(p => p != tester);
+                // station, so nobody's real assignment changes.
+                CompAssignableToPawn_Station ownership = station.TryGetComp<CompAssignableToPawn_Station>();
+                Pawn other = map.mapPawns.FreeColonistsSpawned.FirstOrDefault(p => p != user);
                 if (ownership == null)
                 {
-                    Check("Streamer computer can be assigned to a colonist", false, "no CompAssignableToPawn_StreamerComputer");
+                    Check("The " + def.label + " can be assigned to a colonist", false, "no CompAssignableToPawn_Station");
+                    return;
+                }
+                if (other != null)
+                {
+                    ownership.ForceAddPawn(other);
+                    string problem = InfluencerUtility.StationProblem(user, station, def, forced: true);
+                    Job scheduled = giver.TryIssueJobPackage(user, default(JobIssueParams)).Job;
+                    Check("A " + def.label + " assigned to " + other.LabelShort + " refuses " + user.LabelShort + " (ordered and scheduled)",
+                        problem != null && scheduled?.targetA.Thing != station, problem ?? "no refusal");
+                    ownership.ForceRemovePawn(other);
+                }
+                if (StationOwnership.OwnedStation(user, def, null) == null)
+                {
+                    ownership.ForceAddPawn(user);
+                    Job own = giver.TryIssueJobPackage(user, default(JobIssueParams)).Job;
+                    Check(user.LabelShort + "'s schedule uses their own assigned " + def.label,
+                        own != null && own.targetA.Thing == station, own == null ? "no job" : "picked " + own.targetA.Thing?.LabelShort);
+                    ownership.ForceRemovePawn(user);
                 }
                 else
                 {
-                    if (other != null)
-                    {
-                        ownership.ForceAddPawn(other);
-                        string problem = InfluencerUtility.StreamProblem(tester, computer, forced: true);
-                        Job scheduled = giver.TryIssueJobPackage(tester, default(JobIssueParams)).Job;
-                        Check("A computer assigned to " + other.LabelShort + " refuses " + tester.LabelShort + " (ordered and scheduled)",
-                            problem != null && scheduled?.targetA.Thing != computer, problem ?? "no refusal");
-                        ownership.ForceRemovePawn(other);
-                    }
-                    if (StreamerComputerOwnership.OwnedComputer(tester, null) == null)
-                    {
-                        ownership.ForceAddPawn(tester);
-                        Job own = giver.TryIssueJobPackage(tester, default(JobIssueParams)).Job;
-                        Check(tester.LabelShort + "'s schedule uses their own assigned computer",
-                            own != null && own.targetA.Thing == computer, own == null ? "no job" : "picked " + own.targetA.Thing?.LabelShort);
-                        ownership.ForceRemovePawn(tester);
-                    }
-                    else
-                    {
-                        Note(tester.LabelShort + " already owns a computer: own-computer check skipped.");
-                    }
+                    Note(user.LabelShort + " already owns a " + def.label + ": own-station check skipped.");
                 }
             }
             finally
             {
-                comp.streamHourMask = savedMask;
-                if (!computer.Destroyed)
+                comp.streamHourMask = savedStream;
+                comp.editHourMask = savedEdit;
+                if (!station.Destroyed)
                 {
-                    computer.Destroy(DestroyMode.Vanish);
+                    station.Destroy(DestroyMode.Vanish);
                 }
             }
         }
@@ -390,10 +510,14 @@ namespace Rimfluence
                 }
                 if (giver == null)
                 {
-                    string streamProblem = InfluencerUtility.StreamProblem(tester, building, forced: true);
-                    if (streamProblem != null)
+                    string stationProblem = InfluencerUtility.StationProblem(tester, building, def, forced: true);
+                    if (stationProblem != null)
                     {
-                        problems.Add("cannot stream here (" + streamProblem + ")");
+                        problems.Add("cannot use it (" + stationProblem + ")");
+                    }
+                    else if (InfluencerUtility.MakeStationJob(building).def != jobDef)
+                    {
+                        problems.Add("wrong job: " + InfluencerUtility.MakeStationJob(building).def.defName);
                     }
                 }
                 else
@@ -413,7 +537,7 @@ namespace Rimfluence
                         }
                     }
                 }
-                Check(def.label + " facing " + rot.ToStringHuman() + " (interaction " + (ic - center).ToStringSafe() + ")", problems.Count == 0, string.Join("; ", problems));
+                Check(def.label + " facing " + rot.ToStringHuman() + " (interaction " + (ic - center).ToStringSafe() + ", used by " + tester.LabelShort + ")", problems.Count == 0, string.Join("; ", problems));
             }
             finally
             {

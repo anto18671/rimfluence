@@ -11,15 +11,17 @@ namespace Rimfluence
         public static ThingDef Rimfluence_EditorDesk;
 
         public static JobDef Rimfluence_Stream;
-        public static JobDef Rimfluence_PromoteHouse;
+        public static JobDef Rimfluence_HandleTicket;
         public static JobDef Rimfluence_EditContent;
         public static JobDef Rimfluence_PodcastHost;
         public static JobDef Rimfluence_PodcastGuest;
 
-        public static WorkGiverDef Rimfluence_PromoteWork;
-        public static WorkGiverDef Rimfluence_EditWork;
+        public static WorkTypeDef Rimfluence_Managing;
+        public static WorkGiverDef Rimfluence_TicketWork;
 
         public static ThoughtDef Rimfluence_HouseBuzz;
+
+        public static MainButtonDef Rimfluence;
 
         static RimfluenceDefOf()
         {

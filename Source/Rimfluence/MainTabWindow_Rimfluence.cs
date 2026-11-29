@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -7,39 +8,61 @@ using Verse.Sound;
 namespace Rimfluence
 {
     /// The Rimfluence tab: house popularity, the colony-wide buff (with the
-    /// editor's share broken out), the leader, podcasts, every influencer, and
-    /// the per-pawn stream schedule.
+    /// editor's share broken out), the leader, podcasts, every influencer, the
+    /// per-pawn Stream/Edit schedule and the leader's ticket inbox.
     public class MainTabWindow_Rimfluence : MainTabWindow
     {
-        private const float HouseHeight = 256f;
+        private const float HouseHeight = 290f;
         private const float HeaderRowHeight = 28f;
         private const float RowHeight = 34f;
 
         private static readonly Color Muted = new Color(0.72f, 0.72f, 0.72f);
         private static readonly Color Good = new Color(0.55f, 0.88f, 0.55f);
         private static readonly Color Gold = new Color(1f, 0.85f, 0.35f);
+        private static readonly Color Bad = new Color(0.95f, 0.5f, 0.45f);
         private static readonly Color StreamHourColor = new Color(0.78f, 0.33f, 0.62f);
+        private static readonly Color EditHourColor = new Color(0.25f, 0.62f, 0.72f);
         private static readonly Color FreeHourColor = new Color(0.22f, 0.22f, 0.25f);
 
-        // Stream schedule grid layout (fits the same 950 px as the table).
-        private const float ScheduleNameWidth = 160f;
+        // Schedule grid layout (fits the same 950 px as the table).
+        private const float ScheduleNameWidth = 140f;
         private const float ScheduleCellWidth = 22f;
-        private const float ScheduleHoursWidth = 70f;
-        private const float ScheduleButtonWidth = 56f;
+        private const float ScheduleHoursWidth = 52f;
+        private const float ScheduleButtonWidth = 52f;
+        private const float BrushWidth = 110f;
 
         // Column widths of the influencer table (sum must fit 1010 - margins - scrollbar = 958).
         private static readonly float[] Columns = { 180f, 100f, 170f, 115f, 180f, 100f, 100f };
 
+        // Ticket table: ticket, reward, work, due, pin, dismiss (sum 940).
+        private static readonly float[] TicketColumns = { 300f, 310f, 70f, 110f, 80f, 70f };
+        private const float TicketRowHeight = 30f;
+
+        private enum View
+        {
+            Influencers,
+            Schedule,
+            Tickets,
+        }
+
+        private static View view = View.Influencers;
         private Vector2 scroll;
         private Vector2 scheduleScroll;
-        private bool showSchedule;
+        private Vector2 ticketScroll;
 
-        // Drag painting: the value chosen on the first cell is applied to every
-        // cell the mouse passes over until the button is released.
-        private static bool? paintValue;
-        private static int? copiedSchedule;
+        // Schedule painting works like the vanilla Schedule tab: pick a brush,
+        // then click or drag across hours to paint them with it.
+        private static ScheduleActivity brush = ScheduleActivity.Stream;
+        private static (int stream, int edit)? copiedSchedule;
 
-        public override Vector2 RequestedTabSize => new Vector2(1010f, 660f);
+        /// Opens the Rimfluence tab on the Tickets view (manager desk button).
+        public static void OpenTickets()
+        {
+            view = View.Tickets;
+            Find.MainTabsRoot.SetCurrentTab(RimfluenceDefOf.Rimfluence);
+        }
+
+        public override Vector2 RequestedTabSize => new Vector2(1010f, 700f);
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -56,18 +79,23 @@ namespace Rimfluence
             Widgets.DrawMenuSection(contentRect);
             List<TabRecord> views = new List<TabRecord>
             {
-                new TabRecord("Rimfluence_ViewInfluencers".Translate(), () => showSchedule = false, !showSchedule),
-                new TabRecord("Rimfluence_ViewSchedule".Translate(), () => showSchedule = true, showSchedule),
+                new TabRecord("Rimfluence_ViewInfluencers".Translate(), () => view = View.Influencers, view == View.Influencers),
+                new TabRecord("Rimfluence_ViewSchedule".Translate(), () => view = View.Schedule, view == View.Schedule),
+                new TabRecord("Rimfluence_ViewTickets".Translate(house.TicketCount.ToString()), () => view = View.Tickets, view == View.Tickets),
             };
             TabDrawer.DrawTabs(contentRect, views, 220f);
             Rect inner = contentRect.ContractedBy(4f);
-            if (showSchedule)
+            switch (view)
             {
-                DrawSchedule(inner);
-            }
-            else
-            {
-                DrawInfluencers(inner, house);
+                case View.Schedule:
+                    DrawSchedule(inner);
+                    break;
+                case View.Tickets:
+                    DrawTickets(inner, house);
+                    break;
+                default:
+                    DrawInfluencers(inner, house);
+                    break;
             }
             Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.UpperLeft;
@@ -112,10 +140,11 @@ namespace Rimfluence
                 GUI.color = Color.white;
             }
 
-            if (house.LastPromoterName != null)
+            TicketLogEntry last = house.TicketLog.FirstOrDefault();
+            if (last != null)
             {
                 GUI.color = Muted;
-                Line(left, ref y, "Rimfluence_TabLastPromotion".Translate(InfluencerUtility.FormatNumber(house.LastPromotionGain, "0.0"), house.LastPromoterName));
+                Line(left, ref y, "Rimfluence_TabLastTicket".Translate(last.text, (Find.TickManager.TicksGame - last.tick).ToStringTicksToPeriod()));
                 GUI.color = Color.white;
             }
 
@@ -124,7 +153,7 @@ namespace Rimfluence
                 InfluencerUtility.FormatCount(house.TotalSilverEarned),
                 house.TotalStreams.ToString(),
                 house.TotalPodcasts.ToString(),
-                house.TotalPromotions.ToString(),
+                house.TotalTickets.ToString(),
                 house.TotalEdits.ToString()));
             GUI.color = Color.white;
 
@@ -141,9 +170,23 @@ namespace Rimfluence
             }
             y += 34f;
             GUI.color = Muted;
-            Line(right, ref y, "Rimfluence_TabLeaderEffect".Translate(InfluencerUtility.FormatPercent(Tuning.LeaderPromotionBonus)));
+            Line(right, ref y, "Rimfluence_TabLeaderEffect".Translate());
             GUI.color = Color.white;
-            y += 6f;
+            string leaderWarning = LeaderWarning(leader);
+            if (leaderWarning != null)
+            {
+                GUI.color = Bad;
+                Line(right, ref y, leaderWarning);
+                GUI.color = Color.white;
+            }
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(new Rect(right.x, y, right.width - 170f, 30f), TicketStatus(house));
+            Text.Anchor = TextAnchor.UpperLeft;
+            if (Widgets.ButtonText(new Rect(right.xMax - 165f, y, 165f, 30f), "Rimfluence_TabOpenTickets".Translate()))
+            {
+                view = View.Tickets;
+            }
+            y += 34f;
 
             Text.Anchor = TextAnchor.MiddleLeft;
             Widgets.Label(new Rect(right.x, y, right.width - 170f, 30f), PodcastStatus(house));
@@ -189,6 +232,41 @@ namespace Rimfluence
                 : "Rimfluence_TabPodcastReady".Translate();
         }
 
+        /// Why the current leader might not get to the ticket inbox, or null.
+        private static string LeaderWarning(Pawn leader)
+        {
+            if (leader == null)
+            {
+                return null;
+            }
+            WorkTypeDef managing = RimfluenceDefOf.Rimfluence_Managing;
+            if (leader.WorkTypeIsDisabled(managing))
+            {
+                return "Rimfluence_TabLeaderCannotManage".Translate(leader.LabelShort);
+            }
+            if (leader.workSettings != null && !leader.workSettings.WorkIsActive(managing))
+            {
+                return "Rimfluence_TabLeaderManagingOff".Translate(leader.LabelShort);
+            }
+            return null;
+        }
+
+        private static string TicketStatus(GameComponent_Rimfluence house)
+        {
+            if (house.Leader == null)
+            {
+                return "Rimfluence_TabTicketsNoLeader".Translate();
+            }
+            if (!GameComponent_Rimfluence.AnyManagerDesk())
+            {
+                return "Rimfluence_TabTicketsNoDesk".Translate();
+            }
+            HouseTicket next = house.NextTicket;
+            return next == null
+                ? (string)"Rimfluence_TabTicketsEmpty".Translate()
+                : (string)"Rimfluence_TabTicketsOpen".Translate(house.TicketCount.ToString(), next.TicksLeft.ToStringTicksToPeriod());
+        }
+
         private static void OpenLeaderMenu(GameComponent_Rimfluence house)
         {
             List<FloatMenuOption> options = new List<FloatMenuOption>();
@@ -199,7 +277,10 @@ namespace Rimfluence
                     continue;
                 }
                 Pawn chosen = p;
-                options.Add(new FloatMenuOption(p.LabelShort, () => house.SetLeader(chosen)));
+                string label = p.WorkTypeIsDisabled(RimfluenceDefOf.Rimfluence_Managing)
+                    ? (string)"Rimfluence_TabLeaderOptionIncapable".Translate(p.LabelShort)
+                    : p.LabelShort;
+                options.Add(new FloatMenuOption(label, () => house.SetLeader(chosen)));
             }
             if (house.Leader != null)
             {
@@ -342,23 +423,74 @@ namespace Rimfluence
             Text.Anchor = TextAnchor.UpperLeft;
         }
 
-        // ---- Stream schedule ------------------------------------------------------
+        // ---- Schedule (Stream / Edit / Off per hour) ---------------------------------
+
+        private static Color ColorFor(ScheduleActivity activity)
+        {
+            switch (activity)
+            {
+                case ScheduleActivity.Stream:
+                    return StreamHourColor;
+                case ScheduleActivity.Edit:
+                    return EditHourColor;
+                default:
+                    return FreeHourColor;
+            }
+        }
+
+        private static string BrushLabel(ScheduleActivity activity)
+        {
+            switch (activity)
+            {
+                case ScheduleActivity.Stream:
+                    return "Rimfluence_BrushStream".Translate();
+                case ScheduleActivity.Edit:
+                    return "Rimfluence_BrushEdit".Translate();
+                default:
+                    return "Rimfluence_BrushOff".Translate();
+            }
+        }
 
         private void DrawSchedule(Rect rect)
         {
             List<Pawn> colonists = InfluencerUtility.AllColonists();
-            if (!Input.GetMouseButton(0))
-            {
-                paintValue = null;
-            }
 
             Text.Font = GameFont.Tiny;
             GUI.color = Muted;
             string help = "Rimfluence_ScheduleHelp".Translate();
             float helpHeight = Text.CalcHeight(help, rect.width);
             Widgets.Label(new Rect(rect.x, rect.y, rect.width, helpHeight), help);
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
             float y = rect.y + helpHeight + 4f;
 
+            // Brushes
+            float bx = rect.x;
+            foreach (ScheduleActivity activity in new[] { ScheduleActivity.Stream, ScheduleActivity.Edit, ScheduleActivity.Off })
+            {
+                Rect brushRect = new Rect(bx, y, BrushWidth, 26f);
+                Widgets.DrawBoxSolid(brushRect.ContractedBy(2f), ColorFor(activity));
+                if (brush == activity)
+                {
+                    GUI.color = Gold;
+                    Widgets.DrawBox(brushRect, 2);
+                    GUI.color = Color.white;
+                }
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Widgets.Label(brushRect, BrushLabel(activity));
+                Text.Anchor = TextAnchor.UpperLeft;
+                Widgets.DrawHighlightIfMouseover(brushRect);
+                if (Widgets.ButtonInvisible(brushRect))
+                {
+                    brush = activity;
+                    SoundDefOf.Tick_High.PlayOneShotOnCamera();
+                }
+                bx += BrushWidth + 6f;
+            }
+            y += 30f;
+
+            Text.Font = GameFont.Tiny;
+            GUI.color = Muted;
             Text.Anchor = TextAnchor.LowerCenter;
             for (int h = 0; h < 24; h++)
             {
@@ -405,7 +537,7 @@ namespace Rimfluence
             {
                 CameraJumper.TryJumpAndSelect(pawn);
             }
-            TooltipHandler.TipRegion(nameRect, ComputerTip(pawn));
+            TooltipHandler.TipRegion(nameRect, StationTip(pawn));
             Text.Anchor = TextAnchor.UpperLeft;
 
             int localHour = GenLocalDate.HourOfDay(pawn);
@@ -413,8 +545,8 @@ namespace Rimfluence
             for (int h = 0; h < 24; h++)
             {
                 Rect cell = new Rect(row.x + ScheduleNameWidth + h * ScheduleCellWidth, row.y + 5f, ScheduleCellWidth, row.height - 10f).ContractedBy(1f);
-                bool on = comp.IsStreamHour(h);
-                Widgets.DrawBoxSolid(cell, on ? StreamHourColor : FreeHourColor);
+                ScheduleActivity current = comp.ActivityAt(h);
+                Widgets.DrawBoxSolid(cell, ColorFor(current));
                 if (h == localHour)
                 {
                     GUI.color = Gold;
@@ -426,43 +558,185 @@ namespace Rimfluence
                     continue;
                 }
                 Widgets.DrawBox(cell, 2);
-                if (mouseDown)
+                if (mouseDown && current != brush)
                 {
-                    if (paintValue == null)
-                    {
-                        paintValue = !on;
-                    }
-                    if (on != paintValue.Value)
-                    {
-                        comp.SetStreamHour(h, paintValue.Value);
-                        SoundDefOf.Designate_DragStandard_Changed_NoCam.PlayOneShotOnCamera();
-                    }
+                    comp.SetActivity(h, brush);
+                    SoundDefOf.Designate_DragStandard_Changed_NoCam.PlayOneShotOnCamera();
                 }
             }
 
             float x = row.x + ScheduleNameWidth + 24 * ScheduleCellWidth + 8f;
+            Rect streamHours = new Rect(x, row.y, ScheduleHoursWidth, row.height);
+            Rect editHours = new Rect(x + ScheduleHoursWidth, row.y, ScheduleHoursWidth, row.height);
             Text.Anchor = TextAnchor.MiddleLeft;
-            GUI.color = comp.streamHourMask == 0 ? Muted : Color.white;
-            Widgets.Label(new Rect(x, row.y, ScheduleHoursWidth, row.height), "Rimfluence_ScheduleHours".Translate(comp.StreamHoursPerDay.ToString()));
+            GUI.color = comp.streamHourMask == 0 ? Muted : StreamHourColor;
+            Widgets.Label(streamHours, "Rimfluence_ScheduleHours".Translate(comp.StreamHoursPerDay.ToString()));
+            GUI.color = comp.editHourMask == 0 ? Muted : EditHourColor;
+            Widgets.Label(editHours, "Rimfluence_ScheduleHours".Translate(comp.EditHoursPerDay.ToString()));
             GUI.color = Color.white;
             Text.Anchor = TextAnchor.UpperLeft;
-            x += ScheduleHoursWidth;
+            TooltipHandler.TipRegion(new Rect(x, row.y, ScheduleHoursWidth * 2f, row.height),
+                "Rimfluence_ScheduleHoursTip".Translate(comp.StreamHoursPerDay.ToString(), comp.EditHoursPerDay.ToString()));
+            x += ScheduleHoursWidth * 2f;
 
             Rect copyRect = new Rect(x, row.y + 4f, ScheduleButtonWidth - 4f, row.height - 8f);
             if (Widgets.ButtonText(copyRect, "Rimfluence_ScheduleCopy".Translate()))
             {
-                copiedSchedule = comp.streamHourMask;
+                copiedSchedule = (comp.streamHourMask, comp.editHourMask);
             }
             Rect pasteRect = new Rect(copyRect.xMax + 4f, copyRect.y, copyRect.width, copyRect.height);
             if (Widgets.ButtonText(pasteRect, "Rimfluence_SchedulePaste".Translate(), active: copiedSchedule != null) && copiedSchedule != null)
             {
-                comp.streamHourMask = copiedSchedule.Value;
+                comp.streamHourMask = copiedSchedule.Value.stream;
+                comp.editHourMask = copiedSchedule.Value.edit & ~copiedSchedule.Value.stream;
             }
             Rect clearRect = new Rect(pasteRect.xMax + 4f, copyRect.y, copyRect.width, copyRect.height);
-            if (Widgets.ButtonText(clearRect, "Rimfluence_ScheduleClear".Translate(), active: comp.streamHourMask != 0))
+            if (Widgets.ButtonText(clearRect, "Rimfluence_ScheduleClear".Translate(), active: comp.HasSchedule))
             {
-                comp.streamHourMask = 0;
+                comp.ClearSchedule();
             }
+        }
+
+        // ---- Tickets -------------------------------------------------------------------
+
+        private void DrawTickets(Rect rect, GameComponent_Rimfluence house)
+        {
+            Text.Font = GameFont.Tiny;
+            GUI.color = Muted;
+            string help = "Rimfluence_TicketsHelp".Translate(Tuning.TicketInboxMax.ToString());
+            float helpHeight = Text.CalcHeight(help, rect.width);
+            Widgets.Label(new Rect(rect.x, rect.y, rect.width, helpHeight), help);
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+            float y = rect.y + helpHeight + 4f;
+
+            Pawn leader = house.Leader;
+            HouseTicket working = house.TicketInProgress;
+            string status = TicketStatus(house);
+            if (working != null)
+            {
+                status += "  " + "Rimfluence_TicketsWorking".Translate(leader.LabelShort, working.Label);
+            }
+            Widgets.Label(new Rect(rect.x, y, rect.width, 24f), status);
+            y += 26f;
+
+            string[] headers =
+            {
+                "Rimfluence_ColTicket".Translate(),
+                leader != null ? (string)"Rimfluence_ColReward".Translate(leader.LabelShort) : (string)"Rimfluence_ColRewardNoLeader".Translate(),
+                "Rimfluence_ColWork".Translate(),
+                "Rimfluence_ColDue".Translate(),
+                "",
+                "",
+            };
+            Text.Font = GameFont.Tiny;
+            GUI.color = Muted;
+            float x = rect.x;
+            for (int i = 0; i < headers.Length; i++)
+            {
+                Text.Anchor = TextAnchor.LowerLeft;
+                Widgets.Label(new Rect(x + 4f, y, TicketColumns[i] - 4f, HeaderRowHeight - 6f), headers[i]);
+                x += TicketColumns[i];
+            }
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
+            y += HeaderRowHeight - 6f;
+            Widgets.DrawLineHorizontal(rect.x, y, rect.width);
+
+            List<HouseTicket> tickets = house.TicketsInOrder();
+            List<TicketLogEntry> log = house.TicketLog.ToList();
+            float listHeight = Mathf.Max(1, tickets.Count) * TicketRowHeight;
+            float logHeight = log.Count == 0 ? 0f : 28f + log.Count * 22f;
+
+            Rect outRect = new Rect(rect.x, y + 2f, rect.width, rect.yMax - y - 2f);
+            Rect viewRect = new Rect(0f, 0f, outRect.width - 16f, Mathf.Max(listHeight + logHeight, outRect.height - 1f));
+            Widgets.BeginScrollView(outRect, ref ticketScroll, viewRect);
+            for (int i = 0; i < tickets.Count; i++)
+            {
+                DrawTicketRow(new Rect(0f, i * TicketRowHeight, viewRect.width, TicketRowHeight), tickets[i], house, i, tickets[i] == working);
+            }
+            if (tickets.Count == 0)
+            {
+                GUI.color = Muted;
+                Text.Anchor = TextAnchor.MiddleLeft;
+                Widgets.Label(new Rect(4f, 0f, viewRect.width, TicketRowHeight), "Rimfluence_TicketsNone".Translate());
+                Text.Anchor = TextAnchor.UpperLeft;
+                GUI.color = Color.white;
+            }
+            if (log.Count > 0)
+            {
+                float ly = listHeight + 8f;
+                Text.Font = GameFont.Tiny;
+                GUI.color = Muted;
+                Widgets.Label(new Rect(4f, ly, viewRect.width, 20f), "Rimfluence_TicketsRecent".Translate());
+                ly += 20f;
+                int now = Find.TickManager.TicksGame;
+                foreach (TicketLogEntry entry in log)
+                {
+                    GUI.color = entry.good ? Good : Bad;
+                    Widgets.Label(new Rect(4f, ly, 110f, 22f), "Rimfluence_TicketsAgo".Translate((now - entry.tick).ToStringTicksToPeriod()));
+                    GUI.color = Color.white;
+                    Widgets.Label(new Rect(118f, ly, viewRect.width - 118f, 22f), entry.text);
+                    ly += 22f;
+                }
+                Text.Font = GameFont.Small;
+                GUI.color = Color.white;
+            }
+            Widgets.EndScrollView();
+        }
+
+        private static void DrawTicketRow(Rect row, HouseTicket ticket, GameComponent_Rimfluence house, int index, bool inProgress)
+        {
+            if (index % 2 == 1)
+            {
+                Widgets.DrawLightHighlight(row);
+            }
+            Widgets.DrawHighlightIfMouseover(row);
+            float x = row.x;
+            Text.Anchor = TextAnchor.MiddleLeft;
+
+            Rect labelRect = new Rect(x + 4f, row.y, TicketColumns[0] - 8f, row.height);
+            string label = (ticket.pinned ? (string)"Rimfluence_TicketPinnedTag".Translate() + " " : "") + ticket.Label;
+            GUI.color = ticket.kind == TicketKind.Crisis ? Bad : (index == 0 ? Gold : Color.white);
+            Widgets.Label(labelRect, label.Truncate(labelRect.width));
+            GUI.color = Color.white;
+            TooltipHandler.TipRegion(labelRect, ticket.Description);
+            x += TicketColumns[0];
+
+            Rect rewardRect = new Rect(x + 4f, row.y, TicketColumns[1] - 8f, row.height);
+            string reward = ticket.RewardText(house.Leader, house.Popularity);
+            Widgets.Label(rewardRect, reward.Truncate(rewardRect.width));
+            TooltipHandler.TipRegion(rewardRect, reward);
+            x += TicketColumns[1];
+
+            Widgets.Label(new Rect(x + 4f, row.y, TicketColumns[2] - 8f, row.height), ticket.Spec.workTicks.ToStringTicksToPeriod());
+            x += TicketColumns[2];
+
+            int left = ticket.TicksLeft;
+            GUI.color = inProgress ? Good : (left < Tuning.TicksPerHour * 6 ? Bad : Color.white);
+            string due = inProgress ? (string)"Rimfluence_TicketInProgress".Translate() : left.ToStringTicksToPeriod();
+            Widgets.Label(new Rect(x + 4f, row.y, TicketColumns[3] - 8f, row.height), due);
+            GUI.color = Color.white;
+            x += TicketColumns[3];
+            Text.Anchor = TextAnchor.UpperLeft;
+
+            Rect pinRect = new Rect(x + 2f, row.y + 3f, TicketColumns[4] - 6f, row.height - 6f);
+            if (Widgets.ButtonText(pinRect, ticket.pinned ? "Rimfluence_TicketUnpin".Translate() : "Rimfluence_TicketPin".Translate()))
+            {
+                house.SetPinned(ticket, !ticket.pinned);
+            }
+            TooltipHandler.TipRegion(pinRect, "Rimfluence_TicketPinTip".Translate());
+            x += TicketColumns[4];
+
+            Rect dismissRect = new Rect(x + 2f, row.y + 3f, TicketColumns[5] - 6f, row.height - 6f);
+            if (Widgets.ButtonText(dismissRect, "Rimfluence_TicketDismiss".Translate(), active: !inProgress) && !inProgress)
+            {
+                house.Dismiss(ticket);
+            }
+            TooltipHandler.TipRegion(dismissRect, ticket.kind == TicketKind.Crisis
+                ? "Rimfluence_TicketDismissCrisisTip".Translate(InfluencerUtility.FormatCount(Formulas.CrisisPenalty(house.Popularity)))
+                : "Rimfluence_TicketDismissTip".Translate());
         }
 
         private static string PawnTooltip(Pawn pawn, CompInfluencer comp)
@@ -471,29 +745,54 @@ namespace Rimfluence
             {
                 return pawn.LabelCap;
             }
-            string streamState = comp.streamHourMask == 0
-                ? (string)"Rimfluence_TipNoSchedule".Translate()
-                : (string)"Rimfluence_TipSchedule".Translate(InfluencerUtility.ScheduleSummary(comp), comp.StreamHoursPerDay.ToString());
-            streamState += "\n" + ComputerTip(pawn);
+            string schedule;
+            if (!comp.HasSchedule)
+            {
+                schedule = "Rimfluence_TipNoSchedule".Translate();
+            }
+            else
+            {
+                List<string> parts = new List<string>();
+                if (comp.streamHourMask != 0)
+                {
+                    parts.Add("Rimfluence_TipSchedule".Translate(InfluencerUtility.ScheduleSummary(comp, ScheduleActivity.Stream), comp.StreamHoursPerDay.ToString()));
+                }
+                if (comp.editHourMask != 0)
+                {
+                    parts.Add("Rimfluence_TipEditSchedule".Translate(InfluencerUtility.ScheduleSummary(comp, ScheduleActivity.Edit), comp.EditHoursPerDay.ToString()));
+                }
+                schedule = string.Join("\n", parts);
+            }
+            schedule += "\n" + StationTip(pawn);
             if (pawn.CurJobDef == RimfluenceDefOf.Rimfluence_Stream)
             {
-                streamState += "\n" + "Rimfluence_TipStreamingNow".Translate();
+                schedule += "\n" + "Rimfluence_TipStreamingNow".Translate();
+            }
+            else if (pawn.CurJobDef == RimfluenceDefOf.Rimfluence_EditContent)
+            {
+                schedule += "\n" + "Rimfluence_TipEditingNow".Translate();
             }
             return "Rimfluence_TipPawn".Translate(
                 pawn.LabelCap,
                 comp.streamsCompleted.ToString(),
                 comp.podcastsCompleted.ToString(),
-                comp.promotionsCompleted.ToString(),
+                comp.ticketsHandled.ToString(),
                 comp.editsCompleted.ToString(),
-                streamState);
+                schedule);
         }
 
-        private static string ComputerTip(Pawn pawn)
+        /// Which computer and editor desk this pawn uses.
+        private static string StationTip(Pawn pawn)
         {
-            Thing owned = StreamerComputerOwnership.OwnedComputer(pawn, null);
-            return owned != null
-                ? (string)"Rimfluence_TipOwnComputer".Translate(owned.Position.x.ToString(), owned.Position.z.ToString())
+            Thing computer = StationOwnership.OwnedStation(pawn, RimfluenceDefOf.Rimfluence_StreamerComputer, null);
+            Thing desk = StationOwnership.OwnedStation(pawn, RimfluenceDefOf.Rimfluence_EditorDesk, null);
+            string computerLine = computer != null
+                ? (string)"Rimfluence_TipOwnComputer".Translate(computer.Position.x.ToString(), computer.Position.z.ToString())
                 : (string)"Rimfluence_TipSharedComputer".Translate();
+            string deskLine = desk != null
+                ? (string)"Rimfluence_TipOwnEditorDesk".Translate(desk.Position.x.ToString(), desk.Position.z.ToString())
+                : (string)"Rimfluence_TipSharedEditorDesk".Translate();
+            return computerLine + "\n" + deskLine;
         }
 
         private static string ScalingTooltip(Pawn pawn)

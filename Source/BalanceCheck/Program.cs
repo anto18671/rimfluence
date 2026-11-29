@@ -10,8 +10,9 @@ internal static class Program
     private const int StreamsPerDay = 4;          // 4 scheduled stream hours a day = 4 back-to-back 1 h streams (no cooldown)
     private const int SimulationYears = 12;
     private const int DaysPerYear = 60;
-    private const double ManagerSocial = 8;
-    private static readonly int[] PromotionsPerDayCases = { 4, 15 };
+    private static readonly double[] LeaderSocials = { 0, 8, 20 };
+    private const double TicketTableSocial = 8;
+    private static readonly double[] SponsorshipPopularities = { 100, 500, 1500, 3000 };
     private static readonly int[] PacingMilestones = { 1, 5, 10, 14, 16, 20, 22, 25, 28, 30, 33 };
     private static readonly (string name, double beauty, double social)[] SamplePawns =
     {
@@ -140,8 +141,36 @@ internal static class Program
         }
         Rule("More house popularity always gives a stronger buff (0 at 0 popularity)", moodGrows);
 
-        Rule("Promotion and editing always help; a leader boosts promotion",
-            Formulas.PromotionGain(0, false) > 0 && Formulas.EditMoodBonus(0) > 0 && Formulas.PromotionGain(5, true) > Formulas.PromotionGain(5, false));
+        bool ticketsHelp = Formulas.EditMoodBonus(0) > 0;
+        foreach (TicketKind kind in Enum.GetValues(typeof(TicketKind)))
+        {
+            ticketsHelp &= Formulas.TicketPopularityGain(kind, 0) > 0;
+            for (int social = 0; social < 40; social++)
+            {
+                ticketsHelp &= Formulas.TicketPopularityGain(kind, social + 1) > Formulas.TicketPopularityGain(kind, social);
+            }
+        }
+        Rule("Editing and every handled ticket always help; a more social leader always gets more from a ticket", ticketsHelp);
+        bool sponsorGrows = true;
+        for (double p = 0; p < 20000; p += 250)
+        {
+            sponsorGrows &= Formulas.SponsorshipSilver(p + 250, 8) >= Formulas.SponsorshipSilver(p, 8);
+        }
+        Rule("Sponsorship silver grows with popularity and is always positive",
+            sponsorGrows && Formulas.SponsorshipSilver(0, 0) > 0 && Formulas.SponsorshipSilver(5000, 8) > Formulas.SponsorshipSilver(500, 8));
+        Rule("An ignored PR crisis costs popularity, never more than the house has",
+            Formulas.CrisisPenalty(1000) > 0 && Formulas.CrisisPenalty(1000) < 1000 && Formulas.CrisisPenalty(0) == 0);
+        bool kindsOk = true;
+        int[] seen = new int[Tuning.Tickets.Length];
+        for (double roll = 0; roll < 1.0; roll += 0.0005)
+        {
+            TicketKind early = Formulas.PickTicketKind(roll, 0, true);
+            kindsOk &= early != TicketKind.Crisis && early != TicketKind.Sponsorship;
+            kindsOk &= Formulas.PickTicketKind(roll, 5000, false) != TicketKind.Collab;
+            seen[(int)Formulas.PickTicketKind(roll, 5000, true)]++;
+        }
+        Rule("Ticket picks respect minimum popularity and need an influencer for collabs; every kind can appear",
+            kindsOk && Tuning.Tickets.Length == Enum.GetValues(typeof(TicketKind)).Length && seen.All(n => n > 0));
 
         bool highest = Formulas.MilestoneIndexFor(0) == -1 && Formulas.MilestoneIndexFor(table[0].followers - 0.001) == -1;
         for (int k = 0; k < table.Length; k++)
@@ -238,17 +267,69 @@ internal static class Program
         return reachedOnDay;
     }
 
+    private static double TicketsPerDay => 1.0 / Tuning.TicketMeanDaysBetween;
+
+    private static string KindName(TicketKind kind)
+    {
+        switch (kind)
+        {
+            case TicketKind.FanMail: return "Fan mail";
+            case TicketKind.Interview: return "Press interview";
+            case TicketKind.Sponsorship: return "Sponsorship offer";
+            case TicketKind.Collab: return "Collab request";
+            default: return "PR crisis";
+        }
+    }
+
+    /// Expected popularity per ticket once every kind can arrive, if all are handled.
+    private static double ExpectedPopularityPerTicket(double social)
+    {
+        int total = Tuning.Tickets.Sum(t => t.weight);
+        double sum = 0;
+        foreach (TicketKind kind in Enum.GetValues(typeof(TicketKind)))
+        {
+            sum += Formulas.SpecFor(kind).weight * Formulas.TicketPopularityGain(kind, social);
+        }
+        return sum / total;
+    }
+
     private static void PrintHouse()
     {
-        Console.WriteLine($"## House buff (manager Social {ManagerSocial:0}, leader appointed)");
+        int totalWeight = Tuning.Tickets.Sum(t => t.weight);
+        Console.WriteLine($"## House tickets (about {TicketsPerDay:0} a day, inbox of {Tuning.TicketInboxMax}; rewards for a leader with Social {TicketTableSocial:0})");
         Console.WriteLine();
-        Console.WriteLine("| Promotions per day | Popularity gain per day | Steady-state popularity | Popularity mood |");
-        Console.WriteLine("|---:|---:|---:|---:|");
-        foreach (int perDay in PromotionsPerDayCases)
+        Console.WriteLine("| Ticket | Share | Work | Deadline | Popularity | Also | Appears from popularity |");
+        Console.WriteLine("|---|---:|---:|---:|---:|---|---:|");
+        foreach (TicketKind kind in Enum.GetValues(typeof(TicketKind)))
         {
-            double daily = perDay * Formulas.PromotionGain(ManagerSocial, true);
+            TicketSpec spec = Formulas.SpecFor(kind);
+            string also = kind == TicketKind.Sponsorship ? "silver (below)"
+                : kind == TicketKind.Collab ? $"{Tuning.CollabStreamShare:0.##} stream's worth of followers for one influencer"
+                : kind == TicketKind.Crisis ? $"ignored: -{Tuning.CrisisPenaltyFraction * 100:0}% popularity"
+                : "";
+            Console.WriteLine($"| {KindName(kind)} | {100.0 * spec.weight / totalWeight:0}% | {spec.workTicks / (double)Tuning.TicksPerHour:0.0} h | {spec.deadlineTicks / (double)Tuning.TicksPerHour:0} h | +{Formulas.TicketPopularityGain(kind, TicketTableSocial):0.#} | {also} | {spec.minPopularity:0} |");
+        }
+        Console.WriteLine();
+        double workPerTicket = Tuning.Tickets.Sum(t => (double)t.weight * t.workTicks) / totalWeight;
+        Console.WriteLine($"The leader spends about {workPerTicket * TicketsPerDay / Tuning.TicksPerHour:0.0} h a day at the desk if every ticket is handled.");
+        Console.WriteLine();
+        Console.WriteLine("| Popularity | Sponsorship silver (Social 8) |");
+        Console.WriteLine("|---:|---:|");
+        foreach (double p in SponsorshipPopularities)
+        {
+            Console.WriteLine($"| {N(p)} | {Formulas.SponsorshipSilver(p, TicketTableSocial)} |");
+        }
+        Console.WriteLine();
+        Console.WriteLine("## House buff when the leader handles every ticket");
+        Console.WriteLine();
+        Console.WriteLine("| Leader Social | Popularity per ticket (avg) | Popularity per day | Steady-state popularity | Popularity mood |");
+        Console.WriteLine("|---:|---:|---:|---:|---:|");
+        foreach (double social in LeaderSocials)
+        {
+            double perTicket = ExpectedPopularityPerTicket(social);
+            double daily = perTicket * TicketsPerDay;
             double steady = daily / Tuning.PopularityDecayPerDay;
-            Console.WriteLine($"| {perDay} | {daily:0} | {N(steady)} | +{Formulas.PopularityMood(steady):0.0} |");
+            Console.WriteLine($"| {social:0} | +{perTicket:0.0} | +{daily:0} | {N(steady)} | +{Formulas.PopularityMood(steady):0.0} |");
         }
         Console.WriteLine();
         Console.WriteLine("| Editor Artistic | Edit bonus (mood, lasts 2 days) |");

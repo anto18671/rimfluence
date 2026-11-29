@@ -92,15 +92,88 @@ namespace Rimfluence
             return popularity * Math.Pow(1.0 - Tuning.PopularityDecayPerDay, days);
         }
 
-        public static double PromotionGain(double promoterSocialLevel, bool houseHasLeader)
+        // ---- House tickets ---------------------------------------------------
+
+        public static TicketSpec SpecFor(TicketKind kind)
         {
-            double gain = Tuning.PromoteBasePopularity
-                        * (Tuning.PromoteFactorAtZero + Tuning.PromoteFactorPerSocialLevel * Math.Max(0.0, promoterSocialLevel));
-            if (houseHasLeader)
+            return Tuning.Tickets[(int)kind];
+        }
+
+        /// 0.5 + 0.05 * the leader's Social, no upper cap. Scales every ticket reward.
+        public static double LeaderFactor(double leaderSocialLevel)
+        {
+            return Tuning.LeaderFactorAtZero + Tuning.LeaderFactorPerSocialLevel * Math.Max(0.0, leaderSocialLevel);
+        }
+
+        public static double TicketPopularityGain(TicketKind kind, double leaderSocialLevel)
+        {
+            return SpecFor(kind).basePopularity * LeaderFactor(leaderSocialLevel);
+        }
+
+        /// (40 + 0.05 * popularity) * leader factor, rounded.
+        public static int SponsorshipSilver(double popularity, double leaderSocialLevel)
+        {
+            double silver = (Tuning.SponsorshipBaseSilver + Tuning.SponsorshipSilverPerPopularity * Math.Max(0.0, popularity))
+                          * LeaderFactor(leaderSocialLevel);
+            return (int)Math.Round(silver, MidpointRounding.AwayFromZero);
+        }
+
+        /// Popularity lost when a PR crisis expires unhandled.
+        public static double CrisisPenalty(double popularity)
+        {
+            return Math.Max(0.0, popularity) * Tuning.CrisisPenaltyFraction;
+        }
+
+        /// Collab reward: the influencer's own stream gain (their Beauty, Social
+        /// and audience) times the collab share.
+        public static double CollabFollowerGain(double beauty, double socialLevel, double followers)
+        {
+            return Tuning.CollabStreamShare * StreamFollowerGain(beauty, socialLevel, followers);
+        }
+
+        /// Total weight of the ticket kinds that can arrive at this popularity.
+        public static int TicketWeightAt(double popularity, bool hasInfluencers)
+        {
+            int total = 0;
+            for (int i = 0; i < Tuning.Tickets.Length; i++)
             {
-                gain *= 1.0 + Tuning.LeaderPromotionBonus;
+                if (TicketCanArrive((TicketKind)i, popularity, hasInfluencers))
+                {
+                    total += Tuning.Tickets[i].weight;
+                }
             }
-            return gain;
+            return total;
+        }
+
+        public static bool TicketCanArrive(TicketKind kind, double popularity, bool hasInfluencers)
+        {
+            if (kind == TicketKind.Collab && !hasInfluencers)
+            {
+                return false;
+            }
+            return popularity >= SpecFor(kind).minPopularity;
+        }
+
+        /// Picks a ticket kind from a roll in [0, 1), weighted by TicketSpec.weight
+        /// among the kinds that can arrive.
+        public static TicketKind PickTicketKind(double roll, double popularity, bool hasInfluencers)
+        {
+            int total = TicketWeightAt(popularity, hasInfluencers);
+            double target = Math.Max(0.0, Math.Min(0.999999, roll)) * total;
+            int running = 0;
+            for (int i = 0; i < Tuning.Tickets.Length; i++)
+            {
+                if (!TicketCanArrive((TicketKind)i, popularity, hasInfluencers))
+                {
+                    continue;
+                }
+                running += Tuning.Tickets[i].weight;
+                if (target < running)
+                {
+                    return (TicketKind)i;
+                }
+            }
+            return TicketKind.FanMail;
         }
 
         public static double EditMoodBonus(double editorArtisticLevel)

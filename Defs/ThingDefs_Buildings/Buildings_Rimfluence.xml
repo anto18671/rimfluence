@@ -37,11 +37,14 @@
     </placeWorkers>
   </ThingDef>
 
-  <!-- House manager desk: "Promote the house" raises shared house popularity. -->
+  <!--
+    House manager desk: the house leader works through the ticket inbox here.
+    Nobody else can use it. The leader's name is drawn under it.
+  -->
   <ThingDef ParentName="Rimfluence_StationBase">
     <defName>Rimfluence_ManagerDesk</defName>
     <label>house manager desk</label>
-    <description>A tidy desk with a phone, a planner and a stack of sponsor deals. A manager working here promotes the house, raising its shared popularity. The more popular the house, the better every colonist's mood, including colonists who never stream.</description>
+    <description>A tidy desk with a phone, a planner and a stack of sponsor deals. While the house has a leader and one of these desks, tickets arrive: fan mail, press interviews, sponsorship offers, collab requests and the occasional PR crisis. Only the house leader works here, handling the tickets one by one before they expire. Most tickets raise the house's shared popularity, which improves every colonist's mood, including colonists who never stream.</description>
     <size>(3,1)</size>
     <graphicData>
       <texPath>Things/Building/Rimfluence/ManagerDesk</texPath>
@@ -60,6 +63,10 @@
       <Steel>40</Steel>
       <ComponentIndustrial>1</ComponentIndustrial>
     </costList>
+    <comps>
+      <li Class="Rimfluence.CompProperties_ManagerDesk"/>
+    </comps>
+    <drawGUIOverlay>true</drawGUIOverlay> <!-- shows the house leader's name under the desk -->
     <uiOrder>2010</uiOrder>
   </ThingDef>
 
@@ -67,7 +74,7 @@
   <ThingDef ParentName="Rimfluence_StationBase">
     <defName>Rimfluence_EditorDesk</defName>
     <label>editor desk</label>
-    <description>A desk with a colour-accurate monitor, a scrub wheel and good headphones. An editor working here polishes the house's content, adding a temporary bonus to the house's colony-wide mood buff. Better artists make a bigger bonus. The Rimfluence tab shows the editor's share of the buff and how long it lasts.</description>
+    <description>A desk with a colour-accurate monitor, a scrub wheel and good headphones. An editor working here polishes the house's content, adding a temporary bonus to the house's colony-wide mood buff. Better artists make a bigger bonus. Colonists edit during the Edit hours of their Rimfluence schedule, and the desk can be assigned to one colonist. The Rimfluence tab shows the editor's share of the buff and how long it lasts.</description>
     <size>(3,1)</size>
     <graphicData>
       <texPath>Things/Building/Rimfluence/EditorDesk</texPath>
@@ -86,6 +93,13 @@
       <Steel>50</Steel>
       <ComponentIndustrial>2</ComponentIndustrial>
     </costList>
+    <comps>
+      <li Class="CompProperties_AssignableToPawn">
+        <compClass>Rimfluence.CompAssignableToPawn_Station</compClass>
+        <maxAssignedPawnsCount>1</maxAssignedPawnsCount>
+      </li>
+    </comps>
+    <drawGUIOverlay>true</drawGUIOverlay> <!-- shows the owner's name under the desk -->
     <uiOrder>2020</uiOrder>
   </ThingDef>
 
@@ -93,7 +107,7 @@
   <ThingDef ParentName="Rimfluence_StationBase">
     <defName>Rimfluence_StreamerComputer</defName>
     <label>streamer computer</label>
-    <description>Three screens, a ring light and a studio microphone spread across three tiles. A pawn streams here to grow their personal audience and earn silver for the colony; bigger audiences pay more. Streams follow each colonist's stream schedule, and the computer can be assigned to one colonist. Needs power.</description>
+    <description>Three screens, a ring light and a studio microphone spread across three tiles. A pawn streams here to grow their personal audience and earn silver for the colony; bigger audiences pay more. Colonists stream here during the Stream hours of their Rimfluence schedule, and the computer can be assigned to one colonist. Needs power.</description>
     <size>(3,1)</size>
     <graphicData>
       <texPath>Things/Building/Rimfluence/StreamerComputer</texPath>
@@ -120,7 +134,7 @@
       </li>
       <li Class="CompProperties_Flickable"/>
       <li Class="CompProperties_AssignableToPawn">
-        <compClass>Rimfluence.CompAssignableToPawn_StreamerComputer</compClass>
+        <compClass>Rimfluence.CompAssignableToPawn_Station</compClass>
         <maxAssignedPawnsCount>1</maxAssignedPawnsCount>
       </li>
     </comps>

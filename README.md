@@ -1,6 +1,6 @@
 # Rimfluence
 
-A RimWorld mod where your colony runs an influencer house. Colonists stream and record podcasts to build their own audiences. A pawn's audience sets how much silver they earn and how much they are worth. The house also has a shared popularity score that lifts every colonist's mood.
+A RimWorld mod where your colony runs an influencer house. Colonists stream and record podcasts to build their own audiences. A pawn's audience sets how much silver they earn and how much they are worth. The house also has a shared popularity score that lifts every colonist's mood, and a leader who keeps it up by working through the house's ticket inbox.
 
 - **RimWorld version:** 1.7. Built and checked against build **1.7.5021**, which runs on Ludeon's .NET 10 runtime. The assembly targets `net10.0` and compiles against `Krafs.Rimworld.Ref 1.7.5021-unstable`.
 - **Dependencies:** none. No DLC, no Harmony, and no Ideology. The house leader and the podcast work without Ideology.
@@ -19,17 +19,18 @@ A RimWorld mod where your colony runs an influencer house. Colonists stream and 
 
 | Feature | What it does |
 |---|---|
-| **Rimfluence tab** | A main-bar button. It shows house popularity, the current colony-wide buff (popularity share and editor share listed separately), the leader, podcast status and house totals. Below that is a table with one row per colonist: followers, current milestone, market-value bonus (silver), a progress bar to the next milestone, silver earned, and live market value. Clicking a name selects the pawn. Hovering over a follower count shows that pawn's Beauty and Social factors and what their next stream would earn. |
-| **House leader** | Use *Appoint leader* / *Replace leader* in the tab. The leader is saved by the mod itself, not as an Ideology role. While a leader is appointed, every promotion gives 25% more popularity. If the leader dies or leaves the colony, the post is cleared and you get a message. |
-| **House manager desk** (3×1, rotatable) | Job: **Promote the house**. Each completed job raises house popularity. |
-| **Editor desk** (3×1, rotatable) | Job: **Edit content**. Each completed job adds a temporary bonus to the house mood buff; better artists add more. The tab shows the bonus, who made the edit, and how long it lasts. |
-| **Streamer computer** (3×1, rotatable, 250 W) | Job: **Stream**. Each completed stream gives the pawn followers and pays silver into the colony, placed next to the computer. The silver is based on the pawn's audience when the stream started. There is no cooldown: pawns stream according to their stream schedule, and you can also right-click the computer to order **Stream at streamer computer** at any time. **Set owner** assigns the computer to one colonist, like a bed: only that colonist can stream at it, and their name shows under it. Each colonist can own one computer. |
-| **Stream schedule** | In the Rimfluence tab, switch to the *Stream schedule* view and click or drag across a colonist's 24 hours. During those hours (the pawn's local time) they stream back-to-back, overriding their normal schedule. They use their own assigned computer if they have one, otherwise the nearest free, powered unassigned computer. They still eat when hungry and go to bed when very tired. Copy, Paste and Clear buttons work per row. New colonists start with no stream hours. |
+| **Rimfluence tab** | A main-bar button. It shows house popularity, the current colony-wide buff (popularity share and editor share listed separately), the leader, the ticket inbox, podcast status and house totals. Below that are three views. **Influencers** is a table with one row per colonist: followers, current milestone, market-value bonus (silver), a progress bar to the next milestone, silver earned, and live market value. Clicking a name selects the pawn, and hovering over a follower count shows that pawn's Beauty and Social factors and what their next stream would earn. **Schedule** sets Stream and Edit hours. **Tickets** is the leader's inbox. |
+| **House leader** | Use *Appoint leader* / *Replace leader* in the tab. The leader is saved by the mod itself, not as an Ideology role. **Only the leader can work at the house manager desk.** Tickets arrive only while there is a leader. The tab warns you if the leader is incapable of managing or has Managing turned off in the Work tab. If the leader dies or leaves the colony, the post is cleared and you get a message. |
+| **House manager desk** (3×1, rotatable) | Job: **Handle ticket**, for the house leader only. Other colonists are refused ("*only the house leader (…) works at this desk*"). The leader's name shows under the desk, its inspect pane shows the next ticket, and its **Ticket inbox** button opens the Tickets view. |
+| **Editor desk** (3×1, rotatable) | Job: **Edit content**. Each completed job adds a temporary bonus to the house mood buff; better artists add more. The tab shows the bonus, who made the edit, and how long it lasts. Colonists edit during the **Edit hours** of their schedule, and you can right-click the desk to order **Edit content at editor desk** at any time. **Set owner** assigns the desk to one colonist, like the computer. Each colonist can own one editor desk (and, separately, one computer). |
+| **Streamer computer** (3×1, rotatable, 250 W) | Job: **Stream**. Each completed stream gives the pawn followers and pays silver into the colony, placed next to the computer. The silver is based on the pawn's audience when the stream started. There is no cooldown: pawns stream during the **Stream hours** of their schedule, and you can also right-click the computer to order **Stream at streamer computer** at any time. **Set owner** assigns the computer to one colonist, like a bed: only that colonist can stream at it, and their name shows under it. Each colonist can own one computer. |
+| **Schedule** | In the Rimfluence tab, switch to the *Schedule* view, pick a brush (**Stream**, **Edit** or **Off**), then click or drag across a colonist's 24 hours. During Stream hours (the pawn's local time) they stream back-to-back at their own computer, or the nearest free, powered unassigned one. During Edit hours they edit back-to-back at their own editor desk, or the nearest free unassigned one. Both override the normal schedule, but colonists still eat when hungry and go to bed when very tired. Copy, Paste and Clear buttons work per row. New colonists start with an empty schedule. |
+| **House tickets** | While the house has a leader and at least one manager desk, tickets arrive about four times a day (at most 8 waiting): **fan mail**, **press interviews**, **sponsorship offers** (silver), **collab requests** (followers for one named colonist) and **PR crises**. Each has a deadline. The leader handles them at the manager desk through the Managing work type, pinned tickets first, then the one that expires soonest. Rewards grow with the leader's Social. In the Tickets view you can **Pin** or **Dismiss** a ticket and see recent results. An expired ticket is simply lost, but a PR crisis that expires, or is dismissed, costs 10% of popularity. Sponsorships and crises only start once the house has some popularity. |
 | **Podcast** | Recorded at a **table** (any dining table, including modded ones) inside an enclosed room. Use *Record podcast…* in the tab or the *Record podcast* button on a selected table. Pick a host and **any number of guests**; the dialog previews each person's gain and the room's free spots. The episode takes the whole room: everyone takes a **chair at the table** first, then **any other chair in the room**, then a **spot on the floor** of the room, always closest to the table first. The episode pays more silver than all the participants' solo streams together, and each participant gains more followers than from a stream of their own. |
 | **Colony buff** | The mood thought "influencer house buzz". Every player colonist gets it, on any map or in a caravan, including colonists with zero followers. |
 | **Market value** | 33 follower milestones. Each one raises the pawn's in-game market value by the amount in the table. Only that pawn is affected. |
 
-New Work tab columns: **manage** (Social work) and **edit** (Artistic work). They sit between Art and Crafting. Streaming is not a Work tab job; the stream schedule controls it, and any colonist can be scheduled.
+New Work tab column: **manage** (Social work), between Art and Crafting. Only the house leader ever gets work from it; it sets how high the leader puts the ticket inbox among their other jobs. Streaming and editing are not Work tab jobs: the Rimfluence schedule controls them, and any colonist who is able can be scheduled. Editing needs Sight, Manipulation and Artistic work.
 
 ## Installing and building
 
@@ -81,12 +82,13 @@ podcast gain   = pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √O)     O 
 | Area | Value | Default |
 |---|---|---|
 | Stream | Job duration | 2,500 ticks (1 h) |
-| | Cooldown | None. A pawn streams back-to-back during their stream hours |
-| Stream schedule | Think priority during stream hours | 9.2: above vanilla work in Work hours (9.0) and meditation (9.0), below eating when hungry (9.5) |
-| | Rest floor | Below 30% rest the pawn goes to bed instead of streaming |
-| | Default | No stream hours |
+| | Cooldown | None. A pawn streams back-to-back during their Stream hours |
 | | Silver | 15 + 0.35 × √(followers at stream start), rounded. A 0-follower stream pays **15** |
 | | Social XP per tick | 0.06 |
+| Schedule | Hours | Each local hour is Off, Stream or Edit |
+| | Think priority during Stream or Edit hours | 9.2: above vanilla work in Work hours (9.0) and meditation (9.0), below eating when hungry (9.5) |
+| | Rest floor | Below 30% rest the pawn goes to bed instead |
+| | Default | Empty schedule |
 | Podcast | Venue | A table inside an enclosed room. The whole room is used for seating |
 | | Participants | 1 host + at least 1 guest, no maximum (limited by free spots in the room) |
 | | Recording duration (once everyone is seated) | 2,500 ticks: same as a stream, so the two are directly comparable |
@@ -98,11 +100,16 @@ podcast gain   = pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √O)     O 
 | | Social factor | 0.4 + 0.08 per level, uncapped |
 | House buff | Popularity mood | 6 × P / (P + 1,500): always grows with P, never above +6 |
 | | Popularity decay | 4% per day (applied every 250 ticks) |
-| Promote the house | Job duration | 2,000 ticks (0.8 h) |
-| | Popularity gain | 12 × (0.5 + 0.05 × promoter's Social) × 1.25 with a leader |
-| Edit content | Job duration | 3,000 ticks (1.2 h) |
-| | Mood bonus | +1 + 0.15 × editor's Artistic, lasts 2 days. A new edit replaces the old bonus |
-| | Automatic edit | Only offered when less than 0.5 day of bonus is left. A player-ordered edit always runs |
+| House tickets | Arrival | On average every 0.25 day (about 4 a day), only with a leader and a manager desk; none while 8 are waiting |
+| | Who handles them | The house leader only, at a manager desk, through the Managing work type. Pinned first, then soonest to expire. A ticket being worked on never expires |
+| | Leader factor | 0.5 + 0.05 × leader's Social, uncapped. Every reward is multiplied by it |
+| | Kinds | See the ticket table below |
+| | Sponsorship silver | (40 + 0.05 × popularity) × leader factor, rounded, placed at the desk |
+| | Collab followers | One stream's worth for the named colonist, using their own Beauty, Social and audience |
+| | Ignored PR crisis | −10% popularity (also when dismissed) |
+| | Social XP per tick | 0.05 |
+| Edit content | Job duration | 3,000 ticks (1.2 h). Repeats back-to-back during Edit hours |
+| | Mood bonus | +1 + 0.15 × editor's Artistic, lasts 2 days. The latest edit sets the bonus and restarts the 2 days |
 | Buildings | Streamer computer | 100 steel, 4 components, 3,000 work, 250 W |
 | | Manager desk / editor desk | 40 steel + 1 component / 50 steel + 2 components |
 
@@ -128,7 +135,25 @@ Day each milestone is reached by a pawn with 4 stream hours a day (4 back-to-bac
 | Star (Beauty 4, Social 20) | 1 | 1 | 3 | 6 | 8 | 20 | 30 | 51 | 91 | 133 | 231 |
 | Star + podcasts | 1 | 1 | 2 | 4 | 6 | 13 | 20 | 34 | 60 | 88 | 152 |
 
-Steady-state house buff with a Social 8 manager and a leader: 4 promotions a day gives about 1,350 popularity (+2.8 mood); 15 a day gives about 5,060 (+4.6 mood). An editor adds +1.0 at Artistic 0, +2.5 at Artistic 10 and +4.0 at Artistic 20.
+House tickets, with rewards for a leader with Social 8:
+
+| Ticket | Share | Work | Deadline | Popularity | Also | Appears from popularity |
+|---|---:|---:|---:|---:|---|---:|
+| Fan mail | 30% | 0.3 h | 48 h | +13.5 | | 0 |
+| Press interview | 20% | 1.0 h | 36 h | +54 | | 0 |
+| Sponsorship offer | 20% | 0.8 h | 24 h | +13.5 | silver: 59 at popularity 500, 104 at 1,500, 171 at 3,000 | 100 |
+| Collab request | 20% | 0.6 h | 48 h | +9 | one stream's worth of followers for one colonist | 0 |
+| PR crisis | 10% | 0.8 h | 24 h | +22.5 | ignored: −10% popularity | 300 |
+
+A leader who handles every ticket spends about 2.6 h a day at the desk. Steady-state house buff when every ticket is handled:
+
+| Leader Social | Popularity per ticket (avg) | Popularity per day | Steady-state popularity | Popularity mood |
+|---:|---:|---:|---:|---:|
+| 0 | +12.0 | +48 | 1,200 | +2.7 |
+| 8 | +21.6 | +86 | 2,160 | +3.5 |
+| 20 | +36.0 | +144 | 3,600 | +4.2 |
+
+An editor adds +1.0 at Artistic 0, +2.5 at Artistic 10 and +4.0 at Artistic 20. One Edit hour a day is enough to keep the bonus running.
 
 ## Milestone table
 
@@ -180,14 +205,14 @@ In game, *Milestone table* in the Rimfluence tab shows the same list.
 2. Turn on **Development mode** (Options), then **God mode** in the dev toolbar, so that buildings appear instantly.
 3. Open **Architect → Rimfluence** and place a **streamer computer**, a **house manager desk** and an **editor desk**.
 4. Give the computer power. For example, in God mode place a solar generator (in daylight) or a wood-fired generator next to it, joined by a power conduit. The computer's inspect pane should not say "no power".
-5. In the **Work** tab, enable **manage** and **edit** for the colonists you will test with. RimWorld only allows right-click "Prioritize" orders for enabled work types. Streaming needs no work type.
+5. In the Rimfluence tab, click **Appoint leader** and pick a colonist who can do Social work. In the **Work** tab, make sure **manage** is enabled for that leader. Streaming and editing need no work type.
 
-The dev actions menu has a **Rimfluence** category with these shortcuts: *Run self-check*, *+1,000 followers*, *Jump 3 milestones*, *Reset followers to 0*, *House popularity +500*, *Schedule streaming this hour*, *Reset podcast cooldown*, and *Finish podcast recording in 1 second*.
+The dev actions menu has a **Rimfluence** category with these shortcuts: *Run self-check*, *+1,000 followers*, *Jump 3 milestones*, *Reset followers to 0*, *House popularity +500*, *Schedule streaming this hour*, *Schedule editing this hour*, *Add house ticket…*, *Expire all house tickets*, *Reset podcast cooldown*, and *Finish podcast recording in 1 second*.
 
 ### One stream
 
 1. Open the Rimfluence tab and hover over a pawn's follower count. The tooltip shows that pawn's Beauty and Social factors, plus the followers and silver their next stream will give.
-2. Switch the tab to **Stream schedule**. In that pawn's row, click the hour with the gold outline (their current hour), and optionally the next one or two. Alternatively, select the pawn, right-click the computer and choose **Stream at streamer computer**.
+2. Switch the tab to **Schedule** and pick the **Stream** brush. In that pawn's row, click the hour with the gold outline (their current hour), and optionally the next one or two. Alternatively, select the pawn, right-click the computer and choose **Stream at streamer computer**.
 3. The pawn walks to the chair-icon spot in front of the computer. A progress bar runs for 1 in-game hour.
 4. When the bar finishes:
    - A message says "*finished a stream: +N followers and S silver*". A 0-follower pawn earns **15 silver**.
@@ -195,7 +220,7 @@ The dev actions menu has a **Rimfluence** category with these shortcuts: *Run se
    - In the tab, the pawn's followers, silver earned and progress bar update, and the house totals show 1 stream.
 5. If the next hour is also scheduled, the pawn starts another stream straight away; there is no cooldown. Once the scheduled hours are over, they go back to their normal schedule. A stream already in progress finishes first.
 6. Paint some stream hours over a vanilla Sleep or Recreation block: the pawn streams instead, unless they are hungry or very tired.
-7. **Ownership:** select the computer, click **Set owner** and pick a colonist. Their name appears under the computer. Another colonist with stream hours now ignores it, and a right-click order for them shows "*Cannot stream at streamer computer: Assigned to …*". The owner streams there during their own stream hours. Assigning the same colonist to a second computer releases the first.
+7. **Ownership:** select the computer, click **Set owner** and pick a colonist. Their name appears under the computer. Another colonist with Stream hours now ignores it, and a right-click order for them shows "*Cannot stream at streamer computer: Assigned to …*". The owner streams there during their own Stream hours. Assigning the same colonist to a second computer releases the first.
 
 ### One podcast
 
@@ -214,22 +239,36 @@ The dev actions menu has a **Rimfluence** category with these shortcuts: *Run se
 7. Draft one guest during recording: that guest drops out and the others carry on. Draft the host: the episode is cancelled for everyone, and nothing is paid.
 8. A table outdoors, or in an unroofed area, is refused with "*the table must be inside an enclosed room*".
 
-### Both desk jobs
+### House leader and tickets
 
-1. **Promote the house:** right-click the manager desk with a Social-capable pawn and choose **Prioritize promoting the house at house manager desk**. After 0.8 h a message reports "*popularity +X*". In the tab, *Popularity* and *Colony buff* both go up.
-2. **Edit content:** right-click the editor desk with an Artistic-capable pawn and choose **Prioritize editing content at editor desk**. After 1.2 h the tab shows *from editing: +N (edited by …, 2 days left)*, and the colony buff goes up by exactly N.
-3. Open the **Needs** tab of any colonist: **influencer house buzz** shows the same total as the tab's *Colony buff*.
+1. Before you appoint a leader, the manager desk shows *No leader* under it, and the tab says "*Tickets: appoint a leader to start receiving them*".
+2. Appoint a leader. Their name appears under the manager desk. Use *Add house ticket…* → *Interview* (or wait: about four tickets arrive a day). A message says "*New house ticket: Press interview (due in …)*", and the desk's **Ticket inbox (1)** button and the tab's **Tickets (1)** view list it with its reward, work time and deadline.
+3. The leader goes to the desk on their own when Managing comes up in their work, or you can right-click the desk with the leader selected and choose **Prioritize handling tickets at house manager desk**. A progress bar runs for the ticket's work time. The inspect pane says *Working on: Press interview*.
+4. When it finishes, a message reports "*… handled a ticket (Press interview): +N popularity*". *Popularity* and *Colony buff* go up, the ticket leaves the inbox, and it shows under *Recent*.
+5. **Leader only:** right-click the desk with any other colonist selected. The menu says "*Cannot handle tickets at house manager desk: Only the house leader (…) works at this desk*", and other colonists never go there on their own.
+6. **Order:** add a Fan mail and an Interview ticket. The one that expires soonest is handled first (gold in the list). Click **Pin** on the other one: it moves to the top and is handled next.
+7. **Sponsorship:** use *House popularity +500*, then add a Sponsorship ticket. Handling it places silver at the desk's chair spot; the amount matches the reward column.
+8. **Collab:** add a Collab ticket. It names a colonist; handling it gives that colonist the followers shown in the reward column.
+9. **PR crisis:** with popularity above 300, add a Crisis ticket. A warning message appears. Click **Dismiss** on it (the tooltip warns you): popularity drops by 10% right away. Add another one and use *Expire all house tickets*: it costs 10% too. Other kinds just disappear when they expire.
+
+### Editing
+
+1. **Edit content:** in the Schedule view, pick the **Edit** brush and paint the current hour for a colonist who can do Artistic work, or right-click the editor desk and choose **Edit content at editor desk**. After 1.2 h the tab shows *from editing: +N (edited by …, 2 days left)*, and the colony buff goes up by exactly N. While the Edit hour lasts, the colonist starts another edit right away.
+2. **Ownership:** select the editor desk, click **Set owner** and pick a colonist. Their name shows under the desk, other colonists with Edit hours ignore it, and their right-click order shows "*Cannot edit content at editor desk: Assigned to …*". A colonist who is incapable of artistic work cannot be assigned.
+3. Paint Stream and Edit hours in the same row: each hour holds one or the other, never both.
+4. Open the **Needs** tab of any colonist: **influencer house buzz** shows the same total as the tab's *Colony buff*.
 
 ### Automated checks: rotations, market value, zero-follower buff
 
-Open dev actions → **Rimfluence → Run self-check**. The results appear in a dialog and in the log. The check undoes every change it makes. It needs at least two colonists on the map and a clear 5×5 floor area near one of them.
+Open dev actions → **Rimfluence → Run self-check**. The results appear in a dialog and in the log. The check undoes every change it makes. It needs at least two colonists on the map and a clear 5×5 floor area near one of them. For the duration of the check it makes the tester the leader and adds test tickets; both are put back.
 
-- **Rotations:** each building is spawned in all four rotations. The check confirms that the interaction spot is outside and next to the building, can be stood on, and can be reached; that the right job is offered there (for the computer, that the pawn can stream there); and that every building covers exactly 3 tiles. Power connections are ignored for this check.
+- **Rotations:** each building is spawned in all four rotations. The check confirms that the interaction spot is outside and next to the building, can be stood on, and can be reached; that the right job is offered there (for the computer and editor desk, that the pawn can use them; for the manager desk, that the leader is given a ticket job); and that every building covers exactly 3 tiles. Power connections are ignored for this check.
 - **Podcast seating:** using a table in a room on the current map, the check confirms that spots run chairs at the table, then other chairs, then floor spots. Every spot must be inside the room, with none on the table and none listed twice. When the room fits all able colonists, each gets a different spot, chairs are taken before floor spots, and the host gets the best seat. Nothing is reserved or moved.
-- **Stream schedule:** with no stream hours, or outside them, the schedule never sends the pawn to stream. During a stream hour it outranks scheduled work and hands out a stream job. A computer assigned to someone else is refused, and the pawn's own assigned computer is the one chosen. The check puts the pawn's schedule back afterwards and never changes real assignments.
+- **House manager desk and tickets:** a colonist who is not the leader is refused with a reason and never gets the job on their own; with an empty inbox the leader gets nothing; the leader takes the ticket that expires soonest, and a pinned ticket before any unpinned one.
+- **Schedule, Stream and Edit hours:** with an empty schedule, or outside those hours, the pawn is never sent. During a Stream (Edit) hour the schedule outranks scheduled work and hands out a stream (edit) job. A computer or editor desk assigned to someone else is refused, and the pawn's own one is chosen. The check puts the pawn's schedule back afterwards and never changes real assignments.
 - **Market value isolation:** one colonist's followers are moved up to 3 milestones. That colonist's market value must rise by exactly the table difference, and no other colonist's value may change.
 - **House buff:** a colonist with 0 followers must qualify for the buff, and their actual mood thought must equal the house buff.
-- **Rules:** the Beauty cap, Social above 20, a podcast (also with 5 guests) beating each participant's stream, the starting payout, and the highest milestone applying when several are crossed.
+- **Rules:** the Beauty cap, Social above 20, a podcast (also with 5 guests) beating each participant's stream, the starting payout, the highest milestone applying when several are crossed, every ticket helping (more with a more social leader), and no sponsorships or crises for a brand-new house.
 
 You can also check these by hand:
 
@@ -240,21 +279,24 @@ You can also check these by hand:
 ### Save and reload
 
 1. **Leadership:** appoint a leader, save, and reload. The tab shows the same leader. Replace the leader, save, reload, and the replacement stays.
-2. **Progression and schedule:** write down one pawn's followers, milestone, bonus, silver earned and stream hours, plus the house totals. Save and reload; every value is the same, and the Stream schedule view shows the same hours. Popularity only changes through decay while time passes.
+2. **Progression and schedule:** write down one pawn's followers, milestone, bonus, silver earned, Stream and Edit hours, plus the house totals. Save and reload; every value is the same, and the Schedule view shows the same hours. Popularity only changes through decay while time passes.
 3. **Stream mid-way:** start a stream and save at about half progress. Reload: the bar continues from the same point. On completion there is one message and one silver stack, and *streams* goes up by 1. Reloading that save again and letting the stream finish also pays once.
-4. **Podcast mid-way:** start an episode and save once recording is around 50%. Reload: recording resumes at the same progress and pays once when done.
-5. **Completed session pays exactly once:**
+4. **Tickets:** with a few tickets in the inbox (one pinned), save and reload. The same tickets, deadlines and pin are there. Save while the leader is halfway through a ticket: after reloading they finish the same ticket, and it pays once.
+5. **Podcast mid-way:** start an episode and save once recording is around 50%. Reload: recording resumes at the same progress and pays once when done.
+6. **Completed session pays exactly once:**
    - Run *Finish podcast recording in 1 second*, wait for the "*Podcast episode recorded!*" message, and save right away.
    - Reload. You should get no second message, the silver on the map should not change, and the house totals and the pawns' podcast counts should be the same as before.
-   - Do the same with a stream: save right after its completion message, then reload.
+   - Do the same with a stream, and with a ticket: save right after the completion message, then reload.
 
 ## Design notes
 
 - **Market value** is a `StatPart` added to the end of the `MarketValue` and `MarketValueIgnoreHp` stats. It has to be a StatPart because RimWorld's pawn market value path ignores ThingComp stat offsets. Putting it last means health and age factors never scale it, so the bonus is a flat silver amount. Because it is the real stat, it also feeds colony wealth and trade prices.
-- **Per-pawn data** (`CompInfluencer`) is added at startup to every humanlike race, vanilla or modded. It holds followers, totals and the stream schedule (a 24-bit hour mask). It is saved with the pawn, so it moves with the pawn between maps and caravans. When an existing save loads, RimWorld rebuilds comps from the def, so mid-save installs work.
-- **Stream schedule** is a separate layer from the vanilla Schedule tab. Adding a new vanilla time assignment is not an option: `JobGiver_Work` throws on unknown assignments, and the Schedule tab's paint buttons are hard-coded. Instead, an XML patch adds `JobGiver_StreamOnSchedule` to the colonist need/work priority sorter. Its priority is 0 outside stream hours, so nothing changes for unscheduled pawns.
-- **House data** (`GameComponent_Rimfluence`) holds popularity, the leader, the edit bonus, podcast sessions and totals. It is separate from follower counts.
-- **Paying exactly once.** Streams pay in a final instant step guarded by a saved `workCompleted` flag; the audience at stream start is saved with the job. Podcasts pay in one place, and the session switches to *Completed* before anything is paid. Only unfinished sessions are saved, so a reload can never replay a payout.
+- **Per-pawn data** (`CompInfluencer`) is added at startup to every humanlike race, vanilla or modded. It holds followers, totals and the schedule (two 24-bit hour masks, Stream and Edit, never overlapping). It is saved with the pawn, so it moves with the pawn between maps and caravans. When an existing save loads, RimWorld rebuilds comps from the def, so mid-save installs work.
+- **The Rimfluence schedule** is a separate layer from the vanilla Schedule tab. Adding a new vanilla time assignment is not an option: `JobGiver_Work` throws on unknown assignments, and the Schedule tab's paint buttons are hard-coded. Instead, an XML patch adds `JobGiver_RimfluenceSchedule` to the colonist need/work priority sorter. Its priority is 0 outside Stream and Edit hours, so nothing changes for unscheduled pawns.
+- **Ownership** of the computer and the editor desk uses the vanilla assign comp (`CompAssignableToPawn_Station`): the *Set owner* dialog, the name under the building, and saving all come from the game. Each colonist can own one of each.
+- **House data** (`GameComponent_Rimfluence`) holds popularity, the leader, the edit bonus, the ticket inbox and its recent log, podcast sessions and totals. It is separate from follower counts.
+- **Tickets** are the leader's to-do list. The work giver hands the job only to the leader, and only when the inbox has something in it; a right-click order by anyone else gets a reason instead. The ticket is picked when the job starts and saved with it.
+- **Paying exactly once.** Streams pay in a final instant step guarded by a saved `workCompleted` flag; the audience at stream start is saved with the job. Tickets leave the inbox before their reward is paid. Podcasts pay in one place, and the session switches to *Completed* before anything is paid. Only unfinished sessions are saved, so a reload can never replay a payout.
 - **The podcast "ritual"** is a dialog plus a multi-pawn session at a table, not an Ideology ritual, so it works without DLC. Seats are worked out when the episode starts (`PodcastSeating`) and saved with each participant, so a reload sends everyone back to the same spot. A guest who leaves, is downed or gets drafted just drops out. If the host leaves, or the table is destroyed, the episode is cancelled for everyone. The *Record podcast* button is added at startup to every table def (surface type *Eat* plus a gather spot), so modded tables work too.
 
 ## Repository layout
@@ -264,9 +306,9 @@ About/                  About.xml, Preview.png
 LoadFolders.xml         loads / and 1.7/ on RimWorld 1.7
 1.7/Assemblies/         Rimfluence.dll (built)
 Defs/                   buildings, jobs, work types, work givers, thought, main button, architect tab
-Patches/                adds the stream-schedule job giver to the colonist think tree
+Patches/                adds the schedule job giver to the colonist think tree
 Languages/English/      all UI text (Keyed)
-Textures/               building textures (4 rotations each), podcast icon
+Textures/               building textures (4 rotations each), podcast and ticket icons
 Source/Rimfluence/      mod source; Tuning.cs holds every balance value
 Source/BalanceCheck/    offline rule checks and table printer
 tools/                  texture generator, translation key checker

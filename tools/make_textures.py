@@ -226,6 +226,29 @@ def draw_podcast_icon():
     return finish(img, size, size)
 
 
+# ---- Ticket inbox command icon ---------------------------------------------------
+
+def draw_tickets_icon():
+    size = 128
+    img, d, s = canvas(size, size)
+    pale = (236, 236, 242, 255)
+    ink = (120, 120, 132, 255)
+    # Back ticket, offset up and right, then the front ticket over it.
+    box(d, s, (26, 22, 120, 76), (196, 196, 206, 255), radius=8, width=4)
+    box(d, s, (8, 44, 104, 104), pale, radius=8, width=4)
+    # Notches on both short sides of the front ticket (punched out).
+    for cx in (8, 104):
+        d.ellipse(((cx - 9) * s, 65 * s, (cx + 9) * s, 83 * s), fill=(0, 0, 0, 0), outline=OUTLINE, width=4 * s)
+        d.ellipse(((cx - 7) * s, 67 * s, (cx + 7) * s, 81 * s), fill=(0, 0, 0, 0))
+    # Tear-off line and text lines.
+    for gy in range(52, 100, 9):
+        line(d, s, [(34, gy), (34, gy + 4)], ink, 3)
+    for gy, x1 in ((60, 92), (72, 84), (84, 90)):
+        line(d, s, [(44, gy), (x1, gy)], ink, 4)
+    ellipse(d, s, (94, 6, 120, 32), (235, 60, 60, 255), width=3)
+    return finish(img, size, size)
+
+
 # ---- Mod preview -----------------------------------------------------------------
 
 def load_font(size):
@@ -271,6 +294,7 @@ def main():
     save_rotations(manager, "ManagerDesk")
     save_rotations(editor, "EditorDesk")
     draw_podcast_icon().save(UI_DIR / "Podcast.png")
+    draw_tickets_icon().save(UI_DIR / "Tickets.png")
     draw_preview(computer, manager, editor).save(PREVIEW_PATH)
     print("Textures written to", BUILDING_DIR, "and", UI_DIR, "; preview at", PREVIEW_PATH)
 

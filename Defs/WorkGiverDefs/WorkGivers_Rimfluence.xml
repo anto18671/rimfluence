@@ -1,31 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
+  <!-- House leader only: see WorkGiver_HandleTickets. -->
   <WorkGiverDef>
-    <defName>Rimfluence_PromoteWork</defName>
-    <label>promote the house</label>
-    <giverClass>Rimfluence.WorkGiver_PromoteHouse</giverClass>
+    <defName>Rimfluence_TicketWork</defName>
+    <label>handle house tickets</label>
+    <giverClass>Rimfluence.WorkGiver_HandleTickets</giverClass>
     <workType>Rimfluence_Managing</workType>
-    <verb>promote the house at</verb>
-    <gerund>promoting the house at</gerund>
+    <verb>handle tickets at</verb>
+    <gerund>handling tickets at</gerund>
     <priorityInType>50</priorityInType>
     <requiredCapacities>
       <li>Talking</li>
-    </requiredCapacities>
-    <canBeDoneByMechs>false</canBeDoneByMechs>
-  </WorkGiverDef>
-
-  <WorkGiverDef>
-    <defName>Rimfluence_EditWork</defName>
-    <label>edit content</label>
-    <giverClass>Rimfluence.WorkGiver_EditContent</giverClass>
-    <workType>Rimfluence_Editing</workType>
-    <verb>edit content at</verb>
-    <gerund>editing content at</gerund>
-    <priorityInType>50</priorityInType>
-    <requiredCapacities>
-      <li>Manipulation</li>
-      <li>Sight</li>
     </requiredCapacities>
     <canBeDoneByMechs>false</canBeDoneByMechs>
   </WorkGiverDef>

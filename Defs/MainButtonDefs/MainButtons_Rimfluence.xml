@@ -4,7 +4,7 @@
   <MainButtonDef>
     <defName>Rimfluence</defName>
     <label>rimfluence</label>
-    <description>Your influencer house: popularity, the colony-wide buff, the house leader, podcasts, and every influencer's followers, milestones and market value.</description>
+    <description>Your influencer house: popularity, the colony-wide buff, the house leader and their ticket inbox, podcasts, the Stream and Edit schedule, and every influencer's followers, milestones and market value.</description>
     <tabWindowClass>Rimfluence.MainTabWindow_Rimfluence</tabWindowClass>
     <order>55</order>
     <closesWorldView>true</closesWorldView>

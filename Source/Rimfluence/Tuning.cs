@@ -27,14 +27,16 @@ namespace Rimfluence
         // Building costs and the computer's 250 W power draw live in
         // Defs/ThingDefs_Buildings/Buildings_Rimfluence.xml.
 
-        // ---- Stream schedule (per pawn, 24 local hours, set in the Rimfluence tab)
-        // There is no cooldown: a pawn streams whenever one of their stream hours
-        // is active. Think priority 9.2 sits above vanilla work during Work hours
-        // (9.0) and meditation (9.0), and below eating when hungry (9.5), so
-        // stream hours override the vanilla schedule but never starve a pawn.
-        public const float StreamSchedulePriority = 9.2f;
-        public const float StreamScheduleMinRest = 0.3f;          // below this rest level the pawn goes to bed instead
-        public const int DefaultStreamHourMask = 0;               // new colonists start with no stream hours
+        // ---- Rimfluence schedule (per pawn, 24 local hours, set in the Rimfluence tab)
+        // Each hour is Off, Stream or Edit. There is no cooldown: a pawn streams
+        // (or edits) back-to-back while one of those hours is active. Think
+        // priority 9.2 sits above vanilla work during Work hours (9.0) and
+        // meditation (9.0), and below eating when hungry (9.5), so scheduled
+        // hours override the vanilla schedule but never starve a pawn.
+        public const float SchedulePriority = 9.2f;
+        public const float ScheduleMinRest = 0.3f;                // below this rest level the pawn goes to bed instead
+        public const int DefaultStreamHourMask = 0;               // new colonists start with no stream hours ...
+        public const int DefaultEditHourMask = 0;                 // ... and no edit hours
 
         // ---- Podcast (a host and any number of guests around a table) --------
         // Recorded at a table inside an enclosed room. Participants take chairs
@@ -62,20 +64,39 @@ namespace Rimfluence
         public const double PopularityDecayPerDay = 0.04;     // popularity loses 4% per day
         public const int PopularityDecayIntervalTicks = 250;
 
-        // ---- Promote the house (house manager desk) --------------------------
-        public const int PromoteDurationTicks = 2000;
-        public const double PromoteBasePopularity = 12.0;          // gain = 12 * (0.5 + 0.05 * Social) ...
-        public const double PromoteFactorAtZero = 0.5;
-        public const double PromoteFactorPerSocialLevel = 0.05;
-        public const double LeaderPromotionBonus = 0.25;           // ... * 1.25 while the house has a leader
-        public const float PromoteSocialXpPerTick = 0.05f;
+        // ---- House tickets (house manager desk, house leader only) -----------
+        // Tickets arrive on their own while the house has a leader and at least
+        // one manager desk. The leader handles them at the desk, pinned tickets
+        // first, then the one that expires soonest. Every reward is scaled by
+        // the leader factor 0.5 + 0.05 * leader's Social (no cap).
+        public const double TicketMeanDaysBetween = 0.25;          // about 4 tickets a day
+        public const int TicketInboxMax = 8;                       // no new tickets while the inbox is full
+        public const int TicketCheckIntervalTicks = 250;
+        public const double LeaderFactorAtZero = 0.5;
+        public const double LeaderFactorPerSocialLevel = 0.05;
+        public const float TicketSocialXpPerTick = 0.05f;
+        public const double SponsorshipBaseSilver = 40.0;          // sponsorship silver = (40 + 0.05 * popularity) * leader factor
+        public const double SponsorshipSilverPerPopularity = 0.05;
+        public const double CollabStreamShare = 1.0;               // a collab gives its influencer 1 stream's worth of followers
+        public const double CrisisPenaltyFraction = 0.10;          // an ignored PR crisis costs 10% of popularity
+        public const int TicketLogLength = 8;                      // recent results listed in the Tickets view
 
-        // ---- Edit content (editor desk) --------------------------------------
+        // One entry per TicketKind, in enum order.
+        public static readonly TicketSpec[] Tickets =
+        {
+            //             weight  work   deadline (ticks)   popularity  min popularity to appear
+            new TicketSpec(3,       750, 2 * TicksPerDay,      15.0,       0), // FanMail
+            new TicketSpec(2,      2500, 36 * TicksPerHour,    60.0,       0), // Interview
+            new TicketSpec(2,      2000, TicksPerDay,          15.0,     100), // Sponsorship (+ silver)
+            new TicketSpec(2,      1500, 2 * TicksPerDay,      10.0,       0), // Collab (+ followers for one influencer)
+            new TicketSpec(1,      2000, TicksPerDay,          25.0,     300), // Crisis (ignored: -10% popularity)
+        };
+
+        // ---- Edit content (editor desk, follows the Edit hours of the schedule)
         public const int EditDurationTicks = 3000;
         public const double EditMoodBase = 1.0;                    // edit bonus = +1 + 0.15 * Artistic mood
         public const double EditMoodPerArtisticLevel = 0.15;
-        public const int EditBonusDurationTicks = 2 * TicksPerDay; // bonus lasts 2 days
-        public const int EditRefreshWindowTicks = TicksPerDay / 2; // unforced edit only when < 0.5 day remains
+        public const int EditBonusDurationTicks = 2 * TicksPerDay; // bonus lasts 2 days; the latest edit sets it
         public const float EditArtisticXpPerTick = 0.06f;
 
         // ---- Housekeeping ----------------------------------------------------
@@ -128,6 +149,33 @@ namespace Rimfluence
 
         public const int RequiredMilestoneCount = 33;
         public const int TierCount = 8;
+    }
+
+    public enum TicketKind
+    {
+        FanMail,
+        Interview,
+        Sponsorship,
+        Collab,
+        Crisis,
+    }
+
+    public readonly struct TicketSpec
+    {
+        public readonly int weight;
+        public readonly int workTicks;
+        public readonly int deadlineTicks;
+        public readonly double basePopularity;
+        public readonly double minPopularity;
+
+        public TicketSpec(int weight, int workTicks, int deadlineTicks, double basePopularity, double minPopularity)
+        {
+            this.weight = weight;
+            this.workTicks = workTicks;
+            this.deadlineTicks = deadlineTicks;
+            this.basePopularity = basePopularity;
+            this.minPopularity = minPopularity;
+        }
     }
 
     public readonly struct Milestone

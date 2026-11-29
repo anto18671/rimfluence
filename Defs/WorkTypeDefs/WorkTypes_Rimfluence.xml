@@ -2,10 +2,12 @@
 <Defs>
 
   <!--
-    Two Work-tab columns so the player can choose a manager and an editor
-    separately. Placed between Art (430) and Crafting (400).
-    Streaming is not a work type: it follows each colonist's stream schedule,
-    set in the Rimfluence tab (any colonist can be scheduled).
+    One Work-tab column, placed between Art (430) and Crafting (400). Only the
+    house leader actually gets Managing work: the work giver skips everyone
+    else, so the column is just where you set the leader's priority for the
+    ticket inbox.
+    Streaming and editing are not work types: they follow each colonist's
+    Rimfluence schedule, set in the Rimfluence tab.
   -->
 
   <WorkTypeDef>
@@ -13,31 +15,14 @@
     <labelShort>manage</labelShort>
     <pawnLabel>House manager</pawnLabel>
     <gerundLabel>managing the house</gerundLabel>
-    <description>Promote the house at a house manager desk to raise its shared popularity.</description>
-    <verb>Promote the house at</verb>
+    <description>Handle the house's ticket inbox at a house manager desk: fan mail, interviews, sponsorship offers, collab requests and PR crises. Only the house leader does this work.</description>
+    <verb>Handle tickets at</verb>
     <naturalPriority>424</naturalPriority>
     <relevantSkills>
       <li>Social</li>
     </relevantSkills>
     <workTags>
       <li>Social</li>
-      <li>AllWork</li>
-    </workTags>
-  </WorkTypeDef>
-
-  <WorkTypeDef>
-    <defName>Rimfluence_Editing</defName>
-    <labelShort>edit</labelShort>
-    <pawnLabel>Editor</pawnLabel>
-    <gerundLabel>editing</gerundLabel>
-    <description>Edit content at an editor desk to add a temporary bonus to the house's colony-wide mood buff.</description>
-    <verb>Edit content at</verb>
-    <naturalPriority>422</naturalPriority>
-    <relevantSkills>
-      <li>Artistic</li>
-    </relevantSkills>
-    <workTags>
-      <li>Artistic</li>
       <li>AllWork</li>
     </workTags>
   </WorkTypeDef>

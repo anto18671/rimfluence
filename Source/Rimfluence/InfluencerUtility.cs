@@ -55,6 +55,13 @@ namespace Rimfluence
             return Formulas.StreamFollowerGain(BeautyOf(pawn), SocialLevelOf(pawn), followers);
         }
 
+        public static double CollabGainPreview(Pawn pawn)
+        {
+            CompInfluencer comp = pawn.Influencer();
+            double followers = comp == null ? 0.0 : comp.followers;
+            return Formulas.CollabFollowerGain(BeautyOf(pawn), SocialLevelOf(pawn), followers);
+        }
+
         // ---- Applying results ------------------------------------------------
 
         /// Adds followers and announces the HIGHEST milestone crossed (a single
@@ -124,29 +131,71 @@ namespace Rimfluence
 
         // ---- Buildings -------------------------------------------------------
 
-        /// Null if the pawn can stream at this computer right now, otherwise a
-        /// lower-case reason. Used by the stream schedule (forced = false) and
-        /// by the right-click "Stream at" order (forced = true).
-        public static string StreamProblem(Pawn pawn, Thing computer, bool forced)
+        /// The station a schedule activity uses, or null for Off.
+        public static ThingDef StationFor(ScheduleActivity activity)
         {
-            if (computer == null || computer.def != RimfluenceDefOf.Rimfluence_StreamerComputer || !computer.Spawned || computer.Map != pawn.Map)
+            switch (activity)
             {
-                return "Rimfluence_NoComputer".Translate();
+                case ScheduleActivity.Stream:
+                    return RimfluenceDefOf.Rimfluence_StreamerComputer;
+                case ScheduleActivity.Edit:
+                    return RimfluenceDefOf.Rimfluence_EditorDesk;
+                default:
+                    return null;
             }
-            if (computer.Faction != pawn.Faction || computer.IsBurning())
+        }
+
+        /// Null if this pawn's body and skills allow using this kind of station,
+        /// otherwise a lower-case reason. Streaming needs Talking; editing needs
+        /// Manipulation, Sight and Artistic work.
+        public static string CapabilityProblem(Pawn pawn, ThingDef stationDef)
+        {
+            if (stationDef == RimfluenceDefOf.Rimfluence_EditorDesk)
+            {
+                foreach (PawnCapacityDef capacity in new[] { PawnCapacityDefOf.Manipulation, PawnCapacityDefOf.Sight })
+                {
+                    if (!pawn.health.capacities.CapableOf(capacity))
+                    {
+                        return "Rimfluence_PawnMissingCapacity".Translate(pawn.LabelShort, capacity.label);
+                    }
+                }
+                if (pawn.WorkTagIsDisabled(WorkTags.Artistic))
+                {
+                    return "Rimfluence_PawnIncapableArtistic".Translate(pawn.LabelShort);
+                }
+                return null;
+            }
+            if (!pawn.health.capacities.CapableOf(PawnCapacityDefOf.Talking))
+            {
+                return "Rimfluence_PawnCannotTalk".Translate(pawn.LabelShort);
+            }
+            return null;
+        }
+
+        /// Null if the pawn can use this streamer computer or editor desk right
+        /// now, otherwise a lower-case reason. Used by the schedule (forced =
+        /// false) and by the right-click "Stream at" / "Edit content at" orders
+        /// (forced = true).
+        public static string StationProblem(Pawn pawn, Thing station, ThingDef expectedDef, bool forced)
+        {
+            if (station == null || station.def != expectedDef || !station.Spawned || station.Map != pawn.Map)
+            {
+                return "Rimfluence_WrongStation".Translate(expectedDef.label);
+            }
+            if (station.Faction != pawn.Faction || station.IsBurning())
             {
                 return "Rimfluence_StreamUnavailable".Translate();
             }
-            if (computer.IsForbidden(pawn))
+            if (station.IsForbidden(pawn))
             {
                 return "Rimfluence_Forbidden".Translate();
             }
-            Pawn owner = StreamerComputerOwnership.OwnerOf(computer);
+            Pawn owner = StationOwnership.OwnerOf(station);
             if (owner != null && owner != pawn)
             {
                 return "Rimfluence_AssignedTo".Translate(owner.LabelShort);
             }
-            if (!IsPowered(computer))
+            if (!IsPowered(station))
             {
                 return "Rimfluence_NoPower".Translate();
             }
@@ -154,27 +203,30 @@ namespace Rimfluence
             {
                 return "Rimfluence_StreamUnavailable".Translate();
             }
-            if (!pawn.health.capacities.CapableOf(PawnCapacityDefOf.Talking))
+            string capability = CapabilityProblem(pawn, expectedDef);
+            if (capability != null)
             {
-                return "Rimfluence_PawnCannotTalk".Translate(pawn.LabelShort);
+                return capability;
             }
-            if (!pawn.CanReserve(computer, 1, -1, null, forced) || !pawn.CanReserveSittableOrSpot(computer.InteractionCell, forced))
+            if (!pawn.CanReserve(station, 1, -1, null, forced) || !pawn.CanReserveSittableOrSpot(station.InteractionCell, forced))
             {
-                Pawn user = computer.Map.reservationManager.FirstRespectedReserver(computer, pawn);
+                Pawn user = station.Map.reservationManager.FirstRespectedReserver(station, pawn);
                 return user != null
                     ? (string)"Rimfluence_StreamInUse".Translate(user.LabelShort)
                     : (string)"Rimfluence_StreamUnavailable".Translate();
             }
-            if (!pawn.CanReach(computer, PathEndMode.InteractionCell, forced ? Danger.Deadly : Danger.Some))
+            if (!pawn.CanReach(station, PathEndMode.InteractionCell, forced ? Danger.Deadly : Danger.Some))
             {
                 return "Rimfluence_NoPath".Translate();
             }
             return null;
         }
 
-        public static Job MakeStreamJob(Thing computer)
+        /// Stream job for a computer, edit job for an editor desk.
+        public static Job MakeStationJob(Thing station)
         {
-            return JobMaker.MakeJob(RimfluenceDefOf.Rimfluence_Stream, computer);
+            JobDef def = station.def == RimfluenceDefOf.Rimfluence_EditorDesk ? RimfluenceDefOf.Rimfluence_EditContent : RimfluenceDefOf.Rimfluence_Stream;
+            return JobMaker.MakeJob(def, station);
         }
 
         public static bool IsPowered(Thing thing)
@@ -220,20 +272,20 @@ namespace Rimfluence
             return (fraction * 100.0).ToString("0", CultureInfo.InvariantCulture) + "%";
         }
 
-        /// "18:00-22:00, 02:00-03:00" style summary of a stream schedule.
-        public static string ScheduleSummary(CompInfluencer comp)
+        /// "18:00-22:00, 02:00-03:00" style summary of one activity's hours.
+        public static string ScheduleSummary(CompInfluencer comp, ScheduleActivity activity)
         {
             List<string> ranges = new List<string>();
             int h = 0;
             while (h < 24)
             {
-                if (!comp.IsStreamHour(h))
+                if (comp.ActivityAt(h) != activity)
                 {
                     h++;
                     continue;
                 }
                 int start = h;
-                while (h < 24 && comp.IsStreamHour(h))
+                while (h < 24 && comp.ActivityAt(h) == activity)
                 {
                     h++;
                 }
