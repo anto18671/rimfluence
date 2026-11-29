@@ -16,6 +16,8 @@
   <Rimfluence_StatExplanation>Rimfluence followers ({0}): +{1}</Rimfluence_StatExplanation>
 
   <!-- Messages -->
+  <Rimfluence_JoinerLetterLabel>Influencer wants to join: {0}</Rimfluence_JoinerLetterLabel>
+  <Rimfluence_JoinerLetterText>A travelling influencer named {0} has contacted your colony. They have {1} followers and are looking for a new home and a place to stream.\n\nAccept to welcome them and their existing audience. You have one day to answer.</Rimfluence_JoinerLetterText>
   <Rimfluence_MilestoneReached>{0} reached Rimfluence milestone {1} ({2}, {3} followers). Market value bonus is now +{4} silver.</Rimfluence_MilestoneReached>
   <Rimfluence_MilestoneReachedMulti>{0} crossed {5} milestones at once and reached Rimfluence milestone {1} ({2}, {3} followers). Market value bonus is now +{4} silver.</Rimfluence_MilestoneReachedMulti>
   <Rimfluence_LeaderAppointed>{0} is now the leader of the Rimfluence house.</Rimfluence_LeaderAppointed>

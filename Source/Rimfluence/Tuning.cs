@@ -59,6 +59,10 @@ namespace Rimfluence
         public const double SocialFactorAtZero = 0.4;      // social factor = 0.4 + 0.08 * Social level, no upper cap
         public const double SocialFactorPerLevel = 0.08;
 
+        // ---- Influencer join offer --------------------------------------------
+        public const int JoinerMinFollowers = 500;
+        public const int JoinerMaxFollowers = 10_000;
+
         // ---- House popularity and colony-wide buff ---------------------------
         public const double HouseMoodMax = 6.0;               // popularity mood = 6 * P / (P + 1500)
         public const double HouseMoodHalfPopularity = 1500.0; // popularity at which the mood is half of max

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <QuestScriptDef>
+    <defName>Rimfluence_InfluencerJoins</defName>
+    <autoAccept>true</autoAccept>
+    <defaultHidden>true</defaultHidden>
+    <isRootSpecial>true</isRootSpecial>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->An influencer wants to join</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->A travelling influencer is looking for a new home.</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Rimfluence.QuestNode_Root_InfluencerJoin" />
+  </QuestScriptDef>
+</Defs>

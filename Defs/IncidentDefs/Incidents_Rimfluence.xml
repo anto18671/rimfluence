@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IncidentDef>
+    <defName>Rimfluence_InfluencerJoin</defName>
+    <label>influencer wants to join</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>IncidentWorker_GiveQuest</workerClass>
+    <questScriptDef>Rimfluence_InfluencerJoins</questScriptDef>
+    <earliestDay>20</earliestDay>
+    <baseChance>0.15</baseChance>
+    <minRefireDays>60</minRefireDays>
+    <populationEffect>IncreaseEasy</populationEffect>
+    <requireColonistsPresent>true</requireColonistsPresent>
+  </IncidentDef>
+</Defs>

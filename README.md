@@ -27,6 +27,7 @@ A RimWorld mod where your colony runs an influencer house. Colonists stream and 
 | **Schedule** | In the Rimfluence tab, switch to the *Schedule* view, pick a brush (**Stream**, **Edit** or **Off**), then click or drag across a colonist's 24 hours. During Stream hours (the pawn's local time) they stream back-to-back at their own computer, or the nearest free, powered unassigned one. During Edit hours they edit back-to-back at their own editor desk, or the nearest free unassigned one. Both override the normal schedule, but colonists still eat when hungry and go to bed when very tired. Copy, Paste and Clear buttons work per row. New colonists start with an empty schedule. |
 | **House tickets** | While the house has a leader and at least one manager desk, tickets arrive about four times a day (at most 8 waiting): **fan mail**, **press interviews**, **sponsorship offers** (silver), **collab requests** (followers for one named colonist) and **PR crises**. Each has a deadline. The leader handles them at the manager desk through the Managing work type, pinned tickets first, then the one that expires soonest. Rewards grow with the leader's Social. In the Tickets view you can **Pin** or **Dismiss** a ticket and see recent results. An expired ticket is simply lost, but a PR crisis that expires, or is dismissed, costs 10% of popularity. Sponsorships and crises only start once the house has some popularity. |
 | **Podcast** | Recorded at a **table** (any dining table, including modded ones) inside an enclosed room. Use *Record podcast…* in the tab or the *Record podcast* button on a selected table. Pick a host and **any number of guests**; the dialog previews each person's gain and the room's free spots. The episode takes the whole room: everyone takes a **chair at the table** first, then **any other chair in the room**, then a **spot on the floor** of the room, always closest to the table first. The episode pays more silver than all the participants' solo streams together, and each participant gains more followers than from a stream of their own. |
+| **Influencer join offer** | From day 20, the storyteller can rarely send a travelling influencer's request to join. The letter shows their existing audience of 500 to 10,000 followers. You have one day to accept or decline. If accepted, they walk in as a colonist and keep those followers. The same settlement has at least 60 days between natural offers. |
 | **Colony buff** | The mood thought "influencer house buzz". Every player colonist gets it, on any map or in a caravan, including colonists with zero followers. |
 | **Market value** | A pawn's followers gradually raise their in-game market value. The 33 milestones show the bonus at specific follower counts. |
 
@@ -209,6 +210,12 @@ In game, *Milestone table* in the Rimfluence tab shows the same list.
 5. In the Rimfluence tab, click **Appoint leader** and pick a colonist who can do Social work. In the **Work** tab, make sure **manage** is enabled for that leader. Streaming and editing need no work type.
 
 The dev actions menu has a **Rimfluence** category with these shortcuts: *Run self-check*, *+1,000 followers*, *Jump 3 milestones*, *Reset followers to 0*, *House popularity +500*, *Schedule streaming this hour*, *Schedule editing this hour*, *Add house ticket…*, *Expire all house tickets*, *Reset podcast cooldown*, and *Finish podcast recording in 1 second*.
+
+### Influencer join offer
+
+1. On the colony map, use **Do incident** in the dev actions and select `Rimfluence_InfluencerJoin`.
+2. Note the follower count in the letter, then save and reload. Accept the offer and check that the new colonist has that count in the Rimfluence tab.
+3. Trigger another offer and decline it. Trigger one more and let a day pass. In each case, the offer closes and nobody joins. Each offer rolls its own starting audience.
 
 ### One stream
 
