@@ -2,7 +2,9 @@
 
 A RimWorld mod where your colony runs an influencer house. Colonists stream and record podcasts to build their own audiences. A pawn's audience sets how much silver they earn and how much they are worth. The house also has a shared popularity score that lifts every colonist's mood, and a leader who keeps it up by working through the house's ticket inbox.
 
-- **RimWorld version:** 1.7. Built and checked against build **1.7.5021**, which runs on Ludeon's .NET 10 runtime. The assembly targets `net10.0` and compiles against `Krafs.Rimworld.Ref 1.7.5021-unstable`.
+- **RimWorld version:** 1.6 and 1.7. Both versions load the same Defs, patches, textures and translations; only the assembly differs, and both assemblies are built from the same source.
+  - **1.7:** built and checked against build **1.7.5021**, which runs on Ludeon's .NET 10 runtime. The assembly in `1.7/Assemblies` targets `net10.0` and compiles against `Krafs.Rimworld.Ref 1.7.5021-unstable`.
+  - **1.6:** the assembly in `1.6/Assemblies` targets `net472` (Unity's Mono runtime) and compiles against `Krafs.Rimworld.Ref 1.6.4871`, the last 1.6 build.
 - **Dependencies:** none. No DLC, no Harmony, and no Ideology. The house leader and the podcast work without Ideology.
 
 ## Contents
@@ -42,7 +44,7 @@ New Work tab column: **manage** (Social work), between Art and Crafting. Only th
    You can also copy the folder there instead.
 2. Enable **Rimfluence** in the mod list.
 
-`1.7/Assemblies/Rimfluence.dll` is already built. To rebuild it you need the .NET 10 SDK:
+Both assemblies are already built, and `LoadFolders.xml` makes RimWorld load the one for its version. The one project builds both: `net10.0` into `1.7/Assemblies` and `net472` into `1.6/Assemblies`. You need the .NET 10 SDK, even for the 1.6 assembly, because restore checks every target framework:
 
 ```
 dotnet build Source/Rimfluence/Rimfluence.csproj -c Release
@@ -311,8 +313,9 @@ You can also check these by hand:
 
 ```
 About/                  About.xml, Preview.png
-LoadFolders.xml         loads / and 1.7/ on RimWorld 1.7
-1.7/Assemblies/         Rimfluence.dll (built)
+LoadFolders.xml         loads / plus 1.6/ or 1.7/, matching the game version
+1.6/Assemblies/         Rimfluence.dll for RimWorld 1.6 (built, net472)
+1.7/Assemblies/         Rimfluence.dll for RimWorld 1.7 (built, net10.0)
 Defs/                   buildings, jobs, work types, work givers, thought, main button
 Patches/                adds the schedule job giver to the colonist think tree
 Languages/English/      all UI text (Keyed)

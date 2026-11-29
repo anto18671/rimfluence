@@ -5,6 +5,7 @@
   <packageId>anto18671.rimfluence</packageId>
   <modVersion>0.1.0</modVersion>
   <supportedVersions>
+    <li>1.6</li>
     <li>1.7</li>
   </supportedVersions>
   <description>Run an influencer house.
@@ -17,5 +18,5 @@ Open the Rimfluence tab to see popularity, the colony buff, the house leader, th
 
 A travelling influencer will occasionally ask to join the colony, bringing an audience of their own.
 
-No DLC required. Requires RimWorld 1.7.</description>
+No DLC required. Works with RimWorld 1.6 and 1.7.</description>
 </ModMetaData>

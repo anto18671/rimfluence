@@ -1,23 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Rimfluence game assembly for RimWorld 1.7 (built and checked against 1.7.5021).
-    RimWorld 1.7 runs on Ludeon's own build of .NET 10, so mods target net10.0.
-    Output goes straight into the mod's 1.7/Assemblies folder, so the repo root
-    is a loadable mod folder.
+    Rimfluence game assembly, built from the same source for two RimWorld versions:
+      net10.0 -> 1.7/Assemblies   RimWorld 1.7 runs on Ludeon's own build of .NET 10 (checked against 1.7.5021)
+      net472  -> 1.6/Assemblies   RimWorld 1.6 runs on Unity's Mono (compiled against 1.6.4871)
+    Output goes straight into the mod's version folders, so the repo root is a
+    loadable mod folder.
 
-    Build (needs the .NET 10 SDK):
+    Build both (needs the .NET 10 SDK, also for the net472 build: restore
+    evaluates every target framework):
       dotnet build Source/Rimfluence/Rimfluence.csproj -c Release
   -->
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net472</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <AssemblyName>Rimfluence</AssemblyName>
     <RootNamespace>Rimfluence</RootNamespace>
-    <OutputPath>..\..\1.7\Assemblies\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <!-- Turning off the framework suffix above also drops it from obj/, so keep the two builds apart by hand. -->
+    <IntermediateOutputPath>obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
@@ -27,9 +30,21 @@
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- Reference-only RimWorld assemblies matching game build 1.7.5021. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <OutputPath>..\..\1.7\Assemblies\</OutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net472'">
+    <OutputPath>..\..\1.6\Assemblies\</OutputPath>
+  </PropertyGroup>
+
+  <!-- Reference-only RimWorld assemblies matching each game build. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5021-unstable" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4871" ExcludeAssets="runtime" />
   </ItemGroup>
 
 </Project>
