@@ -322,5 +322,6 @@ Languages/English/      all UI text (Keyed)
 Textures/               building textures (4 rotations each), podcast and ticket icons
 Source/Rimfluence/      mod source; Tuning.cs holds every balance value
 Source/BalanceCheck/    offline rule checks and table printer
+Steam/                  Workshop page description (BBCode, pasted into Steam by hand)
 tools/                  texture generator, translation key checker
 ```
