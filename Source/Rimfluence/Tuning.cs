@@ -52,7 +52,8 @@ namespace Rimfluence
         public const double PodcastCrossAudienceFactor = 0.5;      // ... plus 0.5 * sqrt(other participants' combined followers), then x pawn scale
         public const float PodcastSocialXpPerTick = 0.06f;
 
-        // ---- Personal follower scaling (same rule for every follower source) -
+        // ---- Follower scaling (same rule for every follower source) ----------
+        public const double FollowerGainMultiplier = 0.9;
         public const double BeautyCap = 16.0;              // Beauty above 16 counts as 16
         public const double BeautyFactorPerPoint = 1.12;   // beauty factor = 1.12 ^ min(Beauty, 16)
         public const double SocialFactorAtZero = 0.4;      // social factor = 0.4 + 0.08 * Social level, no upper cap

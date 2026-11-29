@@ -38,7 +38,7 @@ namespace Rimfluence
 
         public static double StreamFollowerGain(double beauty, double socialLevel, double followersAtStart)
         {
-            return PawnScale(beauty, socialLevel) * StreamBaseGain(followersAtStart);
+            return Tuning.FollowerGainMultiplier * PawnScale(beauty, socialLevel) * StreamBaseGain(followersAtStart);
         }
 
         /// Podcast gain for ONE participant, computed from that participant's own
@@ -50,7 +50,7 @@ namespace Rimfluence
         {
             double source = Tuning.PodcastFollowerMultiplier * StreamBaseGain(ownFollowers)
                           + Tuning.PodcastCrossAudienceFactor * Math.Sqrt(Math.Max(0.0, othersFollowersTotal));
-            return PawnScale(beauty, socialLevel) * source;
+            return Tuning.FollowerGainMultiplier * PawnScale(beauty, socialLevel) * source;
         }
 
         // ---- Silver ----------------------------------------------------------

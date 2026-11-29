@@ -68,8 +68,8 @@ pawn scale     = beauty factor × social factor
 beauty factor  = 1.12 ^ min(Beauty, 16)          Beauty = the pawn's PawnBeauty stat
 social factor  = 0.4 + 0.08 × Social             Social = effective level, no Rimfluence cap
 
-stream gain    = pawn scale × (20 + 1.5 × √F)                         F = own followers at start
-podcast gain   = pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √O)     O = other participants' combined followers at start
+stream gain    = 0.9 × pawn scale × (20 + 1.5 × √F)                         F = own followers at start
+podcast gain   = 0.9 × pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √O)     O = other participants' combined followers at start
 ```
 
 - **Beauty:** higher Beauty gives more followers, up to and including 16. At equal Social, Beauty 17 (or 40) gives exactly the same gain as Beauty 16. Below zero the factor shrinks but never reaches zero.
@@ -98,6 +98,7 @@ podcast gain   = pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √O)     O 
 | | Follower multiplier / cross-audience factor | 1.75 / 0.5 |
 | Scaling | Beauty cap / beauty base | 16 / 1.12 per point |
 | | Social factor | 0.4 + 0.08 per level, uncapped |
+| | Follower gain multiplier | 0.9 for streams, podcasts and collabs |
 | House buff | Popularity mood | 6 × P / (P + 1,500): always grows with P, never above +6 |
 | | Popularity decay | 4% per day (applied every 250 ticks) |
 | House tickets | Arrival | On average every 0.25 day (about 4 a day), only with a leader and a manager desk; none while 8 are waiting |
@@ -119,21 +120,21 @@ The tables below are output from `BalanceCheck`.
 
 | Followers at start | Stream silver | Stream followers (Beauty 0, Social 6) | Podcast silver (host + 1 guest, both at this audience) | Podcast followers (each) |
 |---:|---:|---:|---:|---:|
-| 0 | 15 | +17.6 | 39 | +30.8 |
-| 1,000 | 26 | +59.3 | 68 | +117.8 |
-| 10,000 | 50 | +149.6 | 130 | +305.8 |
-| 100,000 | 126 | +435.0 | 327 | +900.4 |
-| 1,000,000 | 365 | +1,337.6 | 949 | +2,780.8 |
+| 0 | 15 | +15.8 | 39 | +27.7 |
+| 1,000 | 26 | +53.4 | 68 | +106.0 |
+| 10,000 | 50 | +134.6 | 130 | +275.2 |
+| 100,000 | 126 | +391.5 | 327 | +810.4 |
+| 1,000,000 | 365 | +1,203.8 | 949 | +2,502.7 |
 
 Day each milestone is reached by a pawn with 4 stream hours a day (4 back-to-back streams); "+ podcasts" adds one episode a day with one guest of equal audience (1 year = 60 days). More stream hours mean faster growth and more silver, at the cost of that pawn's time:
 
 | Pawn | M1 | M5 | M10 | M14 | M16 | M20 | M22 | M25 | M28 | M30 | M33 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Average (Beauty 0, Social 6) | 1 | 2 | 8 | 18 | 28 | 69 | 104 | 181 | 324 | 472 | – |
-| Average + podcasts | 1 | 2 | 5 | 12 | 19 | 46 | 69 | 120 | 214 | 311 | 542 |
-| Charming (Beauty 2, Social 12) | 1 | 1 | 4 | 10 | 15 | 36 | 54 | 94 | 167 | 244 | 425 |
-| Star (Beauty 4, Social 20) | 1 | 1 | 3 | 6 | 8 | 20 | 30 | 51 | 91 | 133 | 231 |
-| Star + podcasts | 1 | 1 | 2 | 4 | 6 | 13 | 20 | 34 | 60 | 88 | 152 |
+| Average (Beauty 0, Social 6) | 1 | 2 | 8 | 20 | 31 | 77 | 116 | 201 | 360 | 524 | – |
+| Average + podcasts | 1 | 2 | 6 | 14 | 21 | 51 | 77 | 133 | 237 | 346 | 602 |
+| Charming (Beauty 2, Social 12) | 1 | 2 | 5 | 11 | 16 | 40 | 60 | 104 | 186 | 271 | 472 |
+| Star (Beauty 4, Social 20) | 1 | 1 | 3 | 6 | 9 | 22 | 33 | 57 | 101 | 147 | 256 |
+| Star + podcasts | 1 | 1 | 2 | 4 | 6 | 15 | 22 | 38 | 67 | 97 | 169 |
 
 House tickets, with rewards for a leader with Social 8:
 
