@@ -142,11 +142,11 @@ namespace Rimfluence
             new Milestone(   400_000, 5_400, 5),
             new Milestone(   575_000, 6_700, 5),
             new Milestone(   825_000, 8_300, 5),
-            new Milestone( 1_200_000, 10_500, 6),
-            new Milestone( 1_700_000, 13_300, 6),
-            new Milestone( 2_500_000, 16_850, 6),
-            new Milestone( 3_500_000, 21_250, 7),
-            new Milestone( 5_000_000, 26_800, 7),
+            new Milestone( 1_200_000, 10_800, 6),
+            new Milestone( 1_700_000, 13_950, 6),
+            new Milestone( 2_500_000, 18_150, 6),
+            new Milestone( 3_500_000, 23_300, 7),
+            new Milestone( 5_000_000, 30_000, 7),
         };
 
         public const int RequiredMilestoneCount = 33;

@@ -158,7 +158,7 @@ An editor adds +1.0 at Artistic 0, +2.5 at Artistic 10 and +4.0 at Artistic 20. 
 
 ## Milestone table
 
-Each of the 33 milestones shows the pawn's **total** market-value bonus at that follower count. The bonus rises proportionally between milestones, starting at zero and rounding to the nearest 5 silver to match RimWorld's market-value rounding above 200. It caps at +26,800 silver at 5 million followers.
+Each of the 33 milestones shows the pawn's **total** market-value bonus at that follower count. The bonus rises proportionally between milestones, starting at zero and rounding to the nearest 5 silver to match RimWorld's market-value rounding above 200. It caps at +30,000 silver at 5 million followers.
 
 | # | Followers | Total market value bonus (silver) | Tier |
 |---:|---:|---:|---|
@@ -190,11 +190,11 @@ Each of the 33 milestones shows the pawn's **total** market-value bonus at that 
 | 26 | 400,000 | +5,400 | Celebrity |
 | 27 | 575,000 | +6,700 | Celebrity |
 | 28 | 825,000 | +8,300 | Celebrity |
-| 29 | 1,200,000 | +10,500 | Megastar |
-| 30 | 1,700,000 | +13,300 | Megastar |
-| 31 | 2,500,000 | +16,850 | Megastar |
-| 32 | 3,500,000 | +21,250 | Rim icon |
-| 33 | 5,000,000 | +26,800 | Rim icon |
+| 29 | 1,200,000 | +10,800 | Megastar |
+| 30 | 1,700,000 | +13,950 | Megastar |
+| 31 | 2,500,000 | +18,150 | Megastar |
+| 32 | 3,500,000 | +23,300 | Rim icon |
+| 33 | 5,000,000 | +30,000 | Rim icon |
 
 In game, *Milestone table* in the Rimfluence tab shows the same list.
 
