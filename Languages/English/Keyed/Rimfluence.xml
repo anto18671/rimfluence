@@ -24,31 +24,33 @@
   <Rimfluence_LeaderAppointed>{0} is now the leader of the Rimfluence house.</Rimfluence_LeaderAppointed>
   <Rimfluence_LeaderRemoved>{0} is no longer the leader of the Rimfluence house.</Rimfluence_LeaderRemoved>
   <Rimfluence_LeaderLost>{0} can no longer lead the Rimfluence house. Appoint a new leader in the Rimfluence tab.</Rimfluence_LeaderLost>
-  <Rimfluence_PodcastScheduled>{0} and {1} are heading to the streamer computer to record a podcast.</Rimfluence_PodcastScheduled>
-  <Rimfluence_PodcastFinished>Podcast episode recorded! {0} (host) gained {3} followers and {1} (guest) gained {4} followers. The colony earned {2} silver.</Rimfluence_PodcastFinished>
+  <Rimfluence_PodcastScheduled>{0} and {1} guest(s) are heading to the table to record a podcast. They take chairs at the table first, then other chairs in the room, then stand.</Rimfluence_PodcastScheduled>
+  <Rimfluence_PodcastFinished>Podcast episode recorded with {0} guest(s)! The colony earned {1} silver. Followers: {2}.</Rimfluence_PodcastFinished>
+  <Rimfluence_PodcastGuestLeft>{0} left the podcast. The others carry on.</Rimfluence_PodcastGuestLeft>
+  <Rimfluence_PodcastGuestLate>{0} did not reach the table in time and misses this episode.</Rimfluence_PodcastGuestLate>
   <Rimfluence_PodcastCancelled>Podcast cancelled: {0}.</Rimfluence_PodcastCancelled>
 
   <!-- Reasons (lower case: shown after "Cannot ...:" or inside other sentences) -->
   <Rimfluence_NoPower>no power</Rimfluence_NoPower>
-  <Rimfluence_ComputerBookedForPodcast>booked for a podcast</Rimfluence_ComputerBookedForPodcast>
   <Rimfluence_StreamUnavailable>not available</Rimfluence_StreamUnavailable>
   <Rimfluence_Forbidden>forbidden</Rimfluence_Forbidden>
   <Rimfluence_StreamInUse>{0} is using it</Rimfluence_StreamInUse>
   <Rimfluence_NoPath>no path</Rimfluence_NoPath>
   <Rimfluence_AssignedTo>assigned to {0}</Rimfluence_AssignedTo>
-  <Rimfluence_PodcastVenueAssigned>this computer is assigned to {0}, who must host or guest</Rimfluence_PodcastVenueAssigned>
   <Rimfluence_ContentStillFresh>the content is still fresh ({0} left)</Rimfluence_ContentStillFresh>
-  <Rimfluence_PodcastNoVenue>build a streamer computer first</Rimfluence_PodcastNoVenue>
-  <Rimfluence_PodcastChoosePawns>choose a host and a guest</Rimfluence_PodcastChoosePawns>
   <Rimfluence_PodcastSamePawn>the guest must be a different pawn from the host</Rimfluence_PodcastSamePawn>
   <Rimfluence_PodcastAlreadyActive>an episode is already being recorded</Rimfluence_PodcastAlreadyActive>
   <Rimfluence_PodcastCooldown>the house can record its next episode in {0}</Rimfluence_PodcastCooldown>
-  <Rimfluence_PodcastVenueInUse>{0} is using this computer</Rimfluence_PodcastVenueInUse>
-  <Rimfluence_PodcastNoGuestSeat>there is no free spot beside the computer's work spot for the guest</Rimfluence_PodcastNoGuestSeat>
   <Rimfluence_PodcastCouldNotOrder>could not send both pawns to the computer</Rimfluence_PodcastCouldNotOrder>
+  <Rimfluence_NoComputer>not a streamer computer</Rimfluence_NoComputer>
+  <Rimfluence_PodcastNoTable>choose a table</Rimfluence_PodcastNoTable>
+  <Rimfluence_PodcastChooseHost>choose a host</Rimfluence_PodcastChooseHost>
+  <Rimfluence_PodcastChooseGuests>choose at least one guest</Rimfluence_PodcastChooseGuests>
+  <Rimfluence_PodcastNotInRoom>the table must be inside an enclosed room</Rimfluence_PodcastNotInRoom>
+  <Rimfluence_PodcastNotEnoughSpots>not enough room: {0} participants but only {1} free spots in this room</Rimfluence_PodcastNotEnoughSpots>
+  <Rimfluence_PodcastCancelTable>the table is gone</Rimfluence_PodcastCancelTable>
+  <Rimfluence_PodcastCancelNoGuests>no guests are left</Rimfluence_PodcastCancelNoGuests>
   <Rimfluence_PodcastCancelLeft>{0} left the recording</Rimfluence_PodcastCancelLeft>
-  <Rimfluence_PodcastCancelMissing>a participant or the computer is missing</Rimfluence_PodcastCancelMissing>
-  <Rimfluence_PodcastCancelVenue>the streamer computer is gone</Rimfluence_PodcastCancelVenue>
   <Rimfluence_PodcastCancelTimeout>the host and guest did not both get into place in time</Rimfluence_PodcastCancelTimeout>
   <Rimfluence_PawnUnavailable>{0} is not available</Rimfluence_PawnUnavailable>
   <Rimfluence_PawnOtherMap>{0} is on another map</Rimfluence_PawnOtherMap>
@@ -56,7 +58,7 @@
   <Rimfluence_PawnMentalState>{0} is having a mental break</Rimfluence_PawnMentalState>
   <Rimfluence_PawnDrafted>{0} is drafted</Rimfluence_PawnDrafted>
   <Rimfluence_PawnCannotTalk>{0} cannot talk</Rimfluence_PawnCannotTalk>
-  <Rimfluence_PawnCannotReach>{0} cannot reach the computer</Rimfluence_PawnCannotReach>
+  <Rimfluence_PawnCannotReach>{0} cannot reach the table</Rimfluence_PawnCannotReach>
 
   <!-- Streaming: right-click order on a streamer computer -->
   <Rimfluence_StreamAt>Stream at {0}</Rimfluence_StreamAt>
@@ -77,31 +79,31 @@
   <Rimfluence_ThoughtBreakdownEdit>Edited content: {0} (by {1}, {2} left)</Rimfluence_ThoughtBreakdownEdit>
 
   <!-- Job reports -->
-  <Rimfluence_ReportRecording>recording a podcast with {0}.</Rimfluence_ReportRecording>
-  <Rimfluence_ReportGathering>waiting to record a podcast with {0}.</Rimfluence_ReportGathering>
+  <Rimfluence_ReportHosting>hosting a podcast with {0} guest(s).</Rimfluence_ReportHosting>
+  <Rimfluence_ReportGuesting>guesting on {0}'s podcast.</Rimfluence_ReportGuesting>
 
   <!-- Streamer computer gizmos and inspect string -->
   <Rimfluence_AssignComputerDesc>Assign this streamer computer to one colonist. They stream here during their stream hours, and nobody else can stream at it. Each colonist can own one computer; colonists without their own use unassigned computers. Podcasts here need the owner as host or guest.</Rimfluence_AssignComputerDesc>
   <Rimfluence_RecordPodcastGizmo>Record podcast</Rimfluence_RecordPodcastGizmo>
-  <Rimfluence_RecordPodcastGizmoDesc>Choose a host and a guest to record a podcast episode at this computer.</Rimfluence_RecordPodcastGizmoDesc>
-  <Rimfluence_InspectRecording>Podcast: recording with {0} and {1} ({2})</Rimfluence_InspectRecording>
-  <Rimfluence_InspectGathering>Podcast: waiting for {0} and {1}</Rimfluence_InspectGathering>
-  <Rimfluence_InspectPodcastCooldown>Next podcast possible in {0}</Rimfluence_InspectPodcastCooldown>
-  <Rimfluence_InspectPodcastReady>Podcast: ready to record</Rimfluence_InspectPodcastReady>
+  <Rimfluence_RecordPodcastGizmoDesc>Record a podcast at this table with a host and any number of guests. The episode uses the whole room: participants take chairs at the table first, then other chairs in the room, then stand.</Rimfluence_RecordPodcastGizmoDesc>
+  <Rimfluence_InspectRecording>Podcast: {0} recording with {1} guest(s) ({2})</Rimfluence_InspectRecording>
+  <Rimfluence_InspectGathering>Podcast: {0} and {1} guest(s) taking their seats</Rimfluence_InspectGathering>
 
   <!-- Podcast dialog -->
   <Rimfluence_PodcastDialogTitle>Record a podcast</Rimfluence_PodcastDialogTitle>
-  <Rimfluence_PodcastDialogIntro>The host sits at the streamer computer and the guest sits beside them. Recording takes {0} once both are in place. An episode pays the colony more silver than a solo stream, and each participant gains more followers than from a stream of their own. The house can record one episode every {1}.</Rimfluence_PodcastDialogIntro>
-  <Rimfluence_PodcastVenue>Computer</Rimfluence_PodcastVenue>
-  <Rimfluence_PodcastNoVenueShort>No streamer computer on this map</Rimfluence_PodcastNoVenueShort>
+  <Rimfluence_PodcastDialogIntro>Pick a table inside an enclosed room, a host and as many guests as you like. Everyone takes a chair at the table first, then any other chair in the room, then a spot on the floor of the room. Recording takes {0} once everyone is seated. An episode pays the colony more silver than all the participants' solo streams together, and each participant gains more followers than from a stream of their own. The house can record one episode every {1}.</Rimfluence_PodcastDialogIntro>
+  <Rimfluence_PodcastTable>Table</Rimfluence_PodcastTable>
+  <Rimfluence_PodcastNoTableShort>No table on this map</Rimfluence_PodcastNoTableShort>
+  <Rimfluence_PodcastGuestsHeader>Guests ({0} selected)</Rimfluence_PodcastGuestsHeader>
+  <Rimfluence_PodcastAll>All</Rimfluence_PodcastAll>
+  <Rimfluence_PodcastNone>None</Rimfluence_PodcastNone>
+  <Rimfluence_PodcastSeats>Spots in this room: {0} chairs at the table, {1} other chairs, {2} standing spots.</Rimfluence_PodcastSeats>
+  <Rimfluence_PodcastPreviewHost>Host {0}: +{1} followers (a solo stream would give +{2})</Rimfluence_PodcastPreviewHost>
+  <Rimfluence_PodcastPreviewGuest>+{0} followers (solo stream +{1})</Rimfluence_PodcastPreviewGuest>
   <Rimfluence_PodcastHost>Host</Rimfluence_PodcastHost>
-  <Rimfluence_PodcastGuest>Guest</Rimfluence_PodcastGuest>
-  <Rimfluence_PodcastSwap>Swap</Rimfluence_PodcastSwap>
   <Rimfluence_PodcastChoose>Choose...</Rimfluence_PodcastChoose>
   <Rimfluence_PodcastNoCandidates>No available colonists</Rimfluence_PodcastNoCandidates>
-  <Rimfluence_PodcastPreviewHeader>If they recorded now:</Rimfluence_PodcastPreviewHeader>
-  <Rimfluence_PodcastPreviewPawn>{0}: +{1} followers (a solo stream would give +{2})</Rimfluence_PodcastPreviewPawn>
-  <Rimfluence_PodcastPreviewSilver>Colony earns {0} silver (their solo streams would pay {1} and {2})</Rimfluence_PodcastPreviewSilver>
+  <Rimfluence_PodcastPreviewSilver>Colony earns {0} silver (solo streams by all {2} participants would pay {1})</Rimfluence_PodcastPreviewSilver>
   <Rimfluence_PodcastStart>Record episode</Rimfluence_PodcastStart>
   <Rimfluence_PodcastNoMap>Open a map with a streamer computer first.</Rimfluence_PodcastNoMap>
   <Rimfluence_FollowersShort>{0} followers</Rimfluence_FollowersShort>
@@ -122,11 +124,11 @@
   <Rimfluence_TabRemoveLeader>Remove leader</Rimfluence_TabRemoveLeader>
   <Rimfluence_TabLeaderEffect>While a leader is appointed, every promotion gives {0} more popularity. This appointment is separate from Ideology roles.</Rimfluence_TabLeaderEffect>
   <Rimfluence_TabRecordPodcast>Record podcast...</Rimfluence_TabRecordPodcast>
-  <Rimfluence_TabPodcastRecording>Podcast: recording {0} with {1} ({2})</Rimfluence_TabPodcastRecording>
-  <Rimfluence_TabPodcastGathering>Podcast: {0} and {1} heading to the computer</Rimfluence_TabPodcastGathering>
+  <Rimfluence_TabPodcastRecording>Podcast: {0} recording with {1} guest(s) ({2})</Rimfluence_TabPodcastRecording>
+  <Rimfluence_TabPodcastGathering>Podcast: {0} and {1} guest(s) taking their seats</Rimfluence_TabPodcastGathering>
   <Rimfluence_TabPodcastCooldown>Podcast: next episode in {0}</Rimfluence_TabPodcastCooldown>
   <Rimfluence_TabPodcastReady>Podcast: ready to record</Rimfluence_TabPodcastReady>
-  <Rimfluence_TabLastEpisode>Last episode: {0} with {1}, paid {2} silver</Rimfluence_TabLastEpisode>
+  <Rimfluence_TabLastEpisode>Last episode: {0} with {1} guest(s), paid {2} silver</Rimfluence_TabLastEpisode>
   <Rimfluence_TabMilestoneTable>Milestone table</Rimfluence_TabMilestoneTable>
   <Rimfluence_TabNoColonists>No colonists</Rimfluence_TabNoColonists>
 

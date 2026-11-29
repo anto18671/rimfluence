@@ -42,13 +42,14 @@ namespace Rimfluence
         }
 
         /// Podcast gain for ONE participant, computed from that participant's own
-        /// Beauty, Social and audience, plus exposure to the partner's audience.
+        /// Beauty, Social and audience, plus exposure to the other participants'
+        /// combined audience (square root, so big panels add less per guest).
         /// Always larger than the same pawn's stream gain because the multiplier
         /// is above 1 and the cross-audience term is never negative.
-        public static double PodcastFollowerGain(double beauty, double socialLevel, double ownFollowers, double partnerFollowers)
+        public static double PodcastFollowerGain(double beauty, double socialLevel, double ownFollowers, double othersFollowersTotal)
         {
             double source = Tuning.PodcastFollowerMultiplier * StreamBaseGain(ownFollowers)
-                          + Tuning.PodcastCrossAudienceFactor * Math.Sqrt(Math.Max(0.0, partnerFollowers));
+                          + Tuning.PodcastCrossAudienceFactor * Math.Sqrt(Math.Max(0.0, othersFollowersTotal));
             return PawnScale(beauty, socialLevel) * source;
         }
 
@@ -64,12 +65,16 @@ namespace Rimfluence
             return (int)Math.Round(StreamSilverExact(followersAtStart), MidpointRounding.AwayFromZero);
         }
 
-        /// 1.3 x (host's solo stream + guest's solo stream), using the audiences
-        /// both had when recording began.
-        public static int PodcastSilver(double hostFollowersAtStart, double guestFollowersAtStart)
+        /// 1.3 x the sum of every participant's solo-stream silver, using the
+        /// audiences they had when recording began.
+        public static int PodcastSilver(params double[] followersAtStart)
         {
-            double exact = Tuning.PodcastSilverMultiplier * (StreamSilverExact(hostFollowersAtStart) + StreamSilverExact(guestFollowersAtStart));
-            return (int)Math.Round(exact, MidpointRounding.AwayFromZero);
+            double sum = 0.0;
+            foreach (double f in followersAtStart)
+            {
+                sum += StreamSilverExact(f);
+            }
+            return (int)Math.Round(Tuning.PodcastSilverMultiplier * sum, MidpointRounding.AwayFromZero);
         }
 
         // ---- House -----------------------------------------------------------

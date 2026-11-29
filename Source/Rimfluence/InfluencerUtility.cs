@@ -131,7 +131,7 @@ namespace Rimfluence
         {
             if (computer == null || computer.def != RimfluenceDefOf.Rimfluence_StreamerComputer || !computer.Spawned || computer.Map != pawn.Map)
             {
-                return "Rimfluence_PodcastNoVenue".Translate();
+                return "Rimfluence_NoComputer".Translate();
             }
             if (computer.Faction != pawn.Faction || computer.IsBurning())
             {
@@ -149,10 +149,6 @@ namespace Rimfluence
             if (!IsPowered(computer))
             {
                 return "Rimfluence_NoPower".Translate();
-            }
-            if (GameComponent_Rimfluence.Instance?.ActiveSessionAt(computer) != null)
-            {
-                return "Rimfluence_ComputerBookedForPodcast".Translate();
             }
             if (pawn.Influencer() == null)
             {
@@ -189,37 +185,6 @@ namespace Rimfluence
             }
             CompPowerTrader power = thing.TryGetComp<CompPowerTrader>();
             return power == null || power.PowerOn;
-        }
-
-        /// The cell beside the host where the podcast guest sits: next to the
-        /// interaction cell along the computer's long axis, so both pawns face
-        /// the 3-tile computer. The axis rotates with the building.
-        public static bool TryFindGuestCell(Thing venue, out IntVec3 cell)
-        {
-            cell = IntVec3.Invalid;
-            if (venue == null || !venue.Spawned)
-            {
-                return false;
-            }
-            Map map = venue.Map;
-            IntVec3 hostCell = venue.InteractionCell;
-            CellRect occupied = venue.OccupiedRect();
-            IntVec3 axis = new IntVec3(1, 0, 0).RotatedBy(venue.Rotation);
-
-            List<IntVec3> candidates = new List<IntVec3> { hostCell + axis, hostCell - axis };
-            for (int i = 0; i < 8; i++)
-            {
-                candidates.Add(hostCell + GenAdj.AdjacentCells[i]);
-            }
-            foreach (IntVec3 c in candidates)
-            {
-                if (c != hostCell && c.InBounds(map) && !occupied.Contains(c) && c.Standable(map) && c.GetDoor(map) == null)
-                {
-                    cell = c;
-                    return true;
-                }
-            }
-            return false;
         }
 
         // ---- Colonists -------------------------------------------------------

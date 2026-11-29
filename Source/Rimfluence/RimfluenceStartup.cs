@@ -41,13 +41,32 @@ namespace Rimfluence
                 }
             }
 
+            // Every table (vanilla and modded) can host a podcast.
+            int tables = 0;
+            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
+            {
+                if (def.category != ThingCategory.Building || !def.IsTable)
+                {
+                    continue;
+                }
+                if (def.comps == null)
+                {
+                    def.comps = new List<CompProperties>();
+                }
+                if (!def.comps.Any(c => c is CompProperties_PodcastVenue))
+                {
+                    def.comps.Add(new CompProperties_PodcastVenue());
+                    tables++;
+                }
+            }
+
             // The milestone bonus is a flat silver offset. It goes at the END of the
             // market value parts so health/age factors never scale it. Pawn market
             // value ignores ThingComp offsets, which is why this is a StatPart.
             AddMilestonePart(StatDefOf.MarketValue);
             AddMilestonePart(StatDefOf.MarketValueIgnoreHp);
 
-            Log.Message("[Rimfluence] Ready: " + Tuning.Milestones.Length + " milestones, follower data on " + races + " humanlike race(s).");
+            Log.Message("[Rimfluence] Ready: " + Tuning.Milestones.Length + " milestones, follower data on " + races + " humanlike race(s), podcasts on " + tables + " table type(s).");
         }
 
         private static void AddMilestonePart(StatDef stat)

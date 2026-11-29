@@ -44,6 +44,8 @@ namespace Rimfluence
                 CheckHouseBuffReachesZeroFollowers(colonists);
                 Section("Buildings in every rotation");
                 CheckRotations(map, colonists);
+                Section("Podcast seating");
+                CheckPodcastSeating(map, colonists);
             }
 
             Section("Not automated");
@@ -111,6 +113,13 @@ namespace Rimfluence
             }
             Check("Podcast gives each participant more followers than their own comparable stream", podcastFollowers);
             Check("Podcast pays more silver than either participant's comparable stream", podcastSilver);
+
+            double[] panel = { 0, 75, 1200, 30000, 450000, 2000000 };
+            double panelTotal = panel.Sum();
+            int panelSolo = panel.Sum(f => Formulas.StreamSilver(f));
+            bool panelGains = panel.All(f => Formulas.PodcastFollowerGain(1, 8, f, panelTotal - f) > Formulas.StreamFollowerGain(1, 8, f));
+            Check("A 1-host, 5-guest podcast beats each participant's stream and pays more than all six solo streams",
+                panelGains && Formulas.PodcastSilver(panel) > panelSolo);
             Check("A 0-follower stream still pays silver", Formulas.StreamSilver(0) > 0, "pays " + Formulas.StreamSilver(0));
 
             bool multiCross = Formulas.MilestoneIndexFor(0) == -1
@@ -239,11 +248,11 @@ namespace Rimfluence
             // The computer has no work giver: streaming follows the stream schedule,
             // so it is checked through the same rules the schedule and the
             // right-click order use (InfluencerUtility.StreamProblem).
-            var stations = new (ThingDef def, WorkGiverDef giver, JobDef job, bool podcast)[]
+            var stations = new (ThingDef def, WorkGiverDef giver, JobDef job)[]
             {
-                (RimfluenceDefOf.Rimfluence_StreamerComputer, null, RimfluenceDefOf.Rimfluence_Stream, true),
-                (RimfluenceDefOf.Rimfluence_ManagerDesk, RimfluenceDefOf.Rimfluence_PromoteWork, RimfluenceDefOf.Rimfluence_PromoteHouse, false),
-                (RimfluenceDefOf.Rimfluence_EditorDesk, RimfluenceDefOf.Rimfluence_EditWork, RimfluenceDefOf.Rimfluence_EditContent, false),
+                (RimfluenceDefOf.Rimfluence_StreamerComputer, null, RimfluenceDefOf.Rimfluence_Stream),
+                (RimfluenceDefOf.Rimfluence_ManagerDesk, RimfluenceDefOf.Rimfluence_PromoteWork, RimfluenceDefOf.Rimfluence_PromoteHouse),
+                (RimfluenceDefOf.Rimfluence_EditorDesk, RimfluenceDefOf.Rimfluence_EditWork, RimfluenceDefOf.Rimfluence_EditContent),
             };
 
             InfluencerUtility.SelfCheckRunning = true;
@@ -253,7 +262,7 @@ namespace Rimfluence
                 {
                     for (int r = 0; r < 4; r++)
                     {
-                        CheckOneRotation(map, tester, center, station.def, station.giver, station.job, station.podcast, new Rot4(r));
+                        CheckOneRotation(map, tester, center, station.def, station.giver, station.job, new Rot4(r));
                     }
                 }
                 Section("Stream schedule");
@@ -348,7 +357,7 @@ namespace Rimfluence
             }
         }
 
-        private static void CheckOneRotation(Map map, Pawn tester, IntVec3 center, ThingDef def, WorkGiverDef giver, JobDef jobDef, bool podcast, Rot4 rot)
+        private static void CheckOneRotation(Map map, Pawn tester, IntVec3 center, ThingDef def, WorkGiverDef giver, JobDef jobDef, Rot4 rot)
         {
             Thing building = ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);
             building.SetFaction(Faction.OfPlayer);
@@ -404,17 +413,6 @@ namespace Rimfluence
                         }
                     }
                 }
-                if (podcast)
-                {
-                    if (!InfluencerUtility.TryFindGuestCell(building, out IntVec3 guestCell))
-                    {
-                        problems.Add("no podcast guest seat");
-                    }
-                    else if (guestCell == ic || rect.Contains(guestCell) || !rect.ExpandedBy(1).Contains(guestCell) || !tester.CanReach(guestCell, PathEndMode.OnCell, Danger.Deadly))
-                    {
-                        problems.Add("bad podcast guest seat " + guestCell);
-                    }
-                }
                 Check(def.label + " facing " + rot.ToStringHuman() + " (interaction " + (ic - center).ToStringSafe() + ")", problems.Count == 0, string.Join("; ", problems));
             }
             finally
@@ -424,6 +422,51 @@ namespace Rimfluence
                     building.Destroy(DestroyMode.Vanish);
                 }
             }
+        }
+
+        private static void CheckPodcastSeating(Map map, List<Pawn> colonists)
+        {
+            Thing table = map.listerBuildings.allBuildingsColonist.FirstOrDefault(b => PodcastSeating.IsPodcastTable(b) && PodcastSeating.RoomOk(b, out _));
+            if (table == null)
+            {
+                Note("No table inside an enclosed room on this map: skipped. Put a table and some chairs in a room to test podcast seating.");
+                return;
+            }
+            PodcastSeating.RoomOk(table, out Room room);
+            CellRect tableRect = table.OccupiedRect();
+            List<PodcastSpot> spots = PodcastSeating.AllSpots(table);
+            PodcastSeating.CountSpots(table, out int atTable, out int inRoom, out int standing);
+            Note("Table at " + table.Position + ": " + atTable + " chairs at the table, " + inRoom + " other chairs, " + standing + " standing spots.");
+
+            bool ordered = true;
+            for (int i = 1; i < spots.Count; i++)
+            {
+                ordered &= spots[i].kind >= spots[i - 1].kind;
+            }
+            Check("Spots run chairs at the table, then other chairs in the room, then standing", ordered);
+            Check("Every spot is inside the table's room and none is on the table",
+                spots.All(sp => sp.cell.GetRoom(map) == room && !tableRect.Contains(sp.cell)));
+            Check("No spot is listed twice", spots.Select(sp => sp.cell).Distinct().Count() == spots.Count);
+
+            List<Pawn> lineup = colonists.Where(p => !p.Downed && !p.InMentalState).ToList();
+            if (lineup.Count < 2)
+            {
+                Note("Needs 2 able colonists to test seat assignment.");
+                return;
+            }
+            if (!PodcastSeating.TryAssignSeats(table, lineup, out List<IntVec3> seats, out string problem))
+            {
+                Note("Could not seat all " + lineup.Count + " colonists in this room (" + problem + "); the room is too small or busy, which the dialog reports the same way.");
+                return;
+            }
+            Check("All " + lineup.Count + " participants get different spots", seats.Distinct().Count() == seats.Count);
+            List<PodcastSpotKind> kinds = seats.Select(c => spots.First(sp => sp.cell == c).kind).ToList();
+            bool chairsFirst = true;
+            for (int i = 1; i < kinds.Count; i++)
+            {
+                chairsFirst &= kinds[i] >= kinds[i - 1];
+            }
+            Check("Participants take chairs before floor spots, the host first", chairsFirst, string.Join(", ", kinds));
         }
 
         private static bool TryFindClearArea(Map map, Pawn tester, out IntVec3 center)

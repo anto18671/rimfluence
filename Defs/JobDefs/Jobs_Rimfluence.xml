@@ -23,13 +23,13 @@
   </JobDef>
 
   <!--
-    Podcast jobs are not suspendable: suspending would end the job and cancel
-    the episode for both pawns.
+    Podcast jobs are not suspendable: suspending would end the job and drop the
+    pawn from the episode (or cancel it, for the host).
   -->
   <JobDef>
     <defName>Rimfluence_PodcastHost</defName>
     <driverClass>Rimfluence.JobDriver_Podcast</driverClass>
-    <reportString>hosting a podcast at TargetA.</reportString>
+    <reportString>hosting a podcast.</reportString>
     <suspendable>false</suspendable>
     <casualInterruptible>false</casualInterruptible>
   </JobDef>
@@ -37,7 +37,7 @@
   <JobDef>
     <defName>Rimfluence_PodcastGuest</defName>
     <driverClass>Rimfluence.JobDriver_Podcast</driverClass>
-    <reportString>guesting on a podcast at TargetA.</reportString>
+    <reportString>guesting on a podcast.</reportString>
     <suspendable>false</suspendable>
     <casualInterruptible>false</casualInterruptible>
   </JobDef>

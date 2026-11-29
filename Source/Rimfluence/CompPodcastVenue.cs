@@ -12,12 +12,13 @@ namespace Rimfluence
         }
     }
 
-    /// On the streamer computer: a "Record podcast" button and a status line.
+    /// Added at startup to every table (vanilla and modded): a "Record podcast"
+    /// button, plus a status line while an episode is happening at this table.
     public class CompPodcastVenue : ThingComp
     {
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
-            if (parent.Faction != Faction.OfPlayer)
+            if (parent.Faction != Faction.OfPlayer || !parent.Spawned)
             {
                 yield break;
             }
@@ -32,22 +33,15 @@ namespace Rimfluence
 
         public override string CompInspectStringExtra()
         {
-            GameComponent_Rimfluence house = GameComponent_Rimfluence.Instance;
-            if (house == null)
+            PodcastSession session = GameComponent_Rimfluence.Instance?.ActiveSessionAt(parent);
+            if (session == null)
             {
                 return null;
             }
-            PodcastSession session = house.ActiveSessionAt(parent);
-            if (session != null)
-            {
-                return session.state == PodcastState.Recording
-                    ? "Rimfluence_InspectRecording".Translate(session.host.LabelShort, session.guest.LabelShort, InfluencerUtility.FormatPercent(session.Progress))
-                    : "Rimfluence_InspectGathering".Translate(session.host.LabelShort, session.guest.LabelShort);
-            }
-            int cooldown = house.PodcastCooldownTicksLeft;
-            return cooldown > 0
-                ? "Rimfluence_InspectPodcastCooldown".Translate(cooldown.ToStringTicksToPeriod())
-                : "Rimfluence_InspectPodcastReady".Translate();
+            string host = session.Host?.LabelShort ?? "?";
+            return session.state == PodcastState.Recording
+                ? "Rimfluence_InspectRecording".Translate(host, session.GuestCount.ToString(), InfluencerUtility.FormatPercent(session.Progress))
+                : "Rimfluence_InspectGathering".Translate(host, session.GuestCount.ToString());
         }
     }
 }

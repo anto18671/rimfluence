@@ -133,25 +133,29 @@ namespace Rimfluence
         }
     }
 
-    /// Host (job Rimfluence_PodcastHost, seat = computer's interaction cell) or
-    /// guest (job Rimfluence_PodcastGuest, seat beside the host). The drivers only
-    /// walk and wait in place; GameComponent_Rimfluence counts progress while both
-    /// are seated and pays out once, then both jobs end as Succeeded.
+    /// Host (job Rimfluence_PodcastHost) or guest (job Rimfluence_PodcastGuest)
+    /// at a podcast table. TargetA is the table, TargetB the participant's seat:
+    /// a chair at the table, another chair in the room, or a spot on the floor.
+    /// The driver only walks there and sits facing the table; GameComponent_Rimfluence
+    /// counts progress while everyone is seated and pays out once, then all
+    /// podcast jobs end as Succeeded.
     public class JobDriver_Podcast : JobDriver
     {
         private int sessionId;
         private bool seated;
 
         private bool IsHost => job.def == RimfluenceDefOf.Rimfluence_PodcastHost;
-        private Thing Venue => job.GetTarget(TargetIndex.A).Thing;
+        private Thing Table => job.GetTarget(TargetIndex.A).Thing;
         private IntVec3 Seat => job.GetTarget(TargetIndex.B).Cell;
 
         private PodcastSession Session => GameComponent_Rimfluence.Instance?.SessionById(sessionId);
 
         public bool InPlace => seated && pawn.Position == Seat;
 
-        public static bool IsInPlace(Pawn pawn, PodcastSession session, JobDef role)
+        public static bool IsInPlace(PodcastParticipant entry, PodcastSession session)
         {
+            Pawn pawn = entry.pawn;
+            JobDef role = entry.isHost ? RimfluenceDefOf.Rimfluence_PodcastHost : RimfluenceDefOf.Rimfluence_PodcastGuest;
             return pawn != null
                 && pawn.Spawned
                 && pawn.CurJobDef == role
@@ -162,10 +166,6 @@ namespace Rimfluence
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            if (IsHost && !pawn.Reserve(Venue, job, 1, -1, null, errorOnFailed))
-            {
-                return false;
-            }
             return pawn.ReserveSittableOrSpot(Seat, job, errorOnFailed);
         }
 
@@ -184,7 +184,7 @@ namespace Rimfluence
             this.FailOn(() =>
             {
                 PodcastSession s = Session;
-                return s == null || s.state == PodcastState.Cancelled;
+                return s == null || s.state == PodcastState.Cancelled || !s.Involves(pawn);
             });
             AddFinishAction(condition =>
             {
@@ -205,7 +205,7 @@ namespace Rimfluence
             record.tickAction = () =>
             {
                 PodcastSession s = Session;
-                if (s == null || s.state == PodcastState.Cancelled)
+                if (s == null || s.state == PodcastState.Cancelled || !s.Involves(pawn))
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
@@ -215,7 +215,7 @@ namespace Rimfluence
                     EndJobWith(JobCondition.Succeeded);
                     return;
                 }
-                pawn.rotationTracker.FaceTarget(Venue);
+                pawn.rotationTracker.FaceTarget(Table);
             };
             record.tickIntervalAction = delta =>
             {
@@ -243,10 +243,9 @@ namespace Rimfluence
             {
                 return base.GetReport();
             }
-            string partner = (IsHost ? s.guest : s.host)?.LabelShort ?? "?";
-            return s.state == PodcastState.Recording
-                ? "Rimfluence_ReportRecording".Translate(partner)
-                : "Rimfluence_ReportGathering".Translate(partner);
+            return IsHost
+                ? "Rimfluence_ReportHosting".Translate(s.GuestCount.ToString())
+                : "Rimfluence_ReportGuesting".Translate(s.Host?.LabelShort ?? "?");
         }
 
         public override void ExposeData()

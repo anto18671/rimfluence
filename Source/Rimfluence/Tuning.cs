@@ -36,15 +36,18 @@ namespace Rimfluence
         public const float StreamScheduleMinRest = 0.3f;          // below this rest level the pawn goes to bed instead
         public const int DefaultStreamHourMask = 0;               // new colonists start with no stream hours
 
-        // ---- Podcast (host + guest at a streamer computer) -------------------
-        // A podcast episode takes as long as a stream, so "comparable" means:
+        // ---- Podcast (a host and any number of guests around a table) --------
+        // Recorded at a table inside an enclosed room. Participants take chairs
+        // at the table first, then other chairs in the room, then stand in the
+        // room. An episode takes as long as a stream, so "comparable" means:
         // same pawn, same follower count, same time spent.
         public const int PodcastDurationTicks = StreamDurationTicks;
         public const int PodcastCooldownTicks = TicksPerDay;       // house records at most one episode per day
-        public const int PodcastGatherTimeoutTicks = 3 * TicksPerHour; // both must be in place within 3 h
-        public const double PodcastSilverMultiplier = 1.3;         // pays 1.3 x (host solo stream + guest solo stream)
+        public const int PodcastGatherTimeoutTicks = 3 * TicksPerHour; // after 3 h, recording starts without late guests
+        public const int PodcastMinGuests = 1;                     // no maximum: limited only by spots in the room
+        public const double PodcastSilverMultiplier = 1.3;         // pays 1.3 x (sum of every participant's solo-stream silver)
         public const double PodcastFollowerMultiplier = 1.75;      // each participant gets 1.75 x their own stream base gain ...
-        public const double PodcastCrossAudienceFactor = 0.5;      // ... plus 0.5 * sqrt(partner's followers), then x pawn scale
+        public const double PodcastCrossAudienceFactor = 0.5;      // ... plus 0.5 * sqrt(other participants' combined followers), then x pawn scale
         public const float PodcastSocialXpPerTick = 0.06f;
 
         // ---- Personal follower scaling (same rule for every follower source) -

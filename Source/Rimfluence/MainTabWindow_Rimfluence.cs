@@ -164,7 +164,7 @@ namespace Rimfluence
             if (house.HasLastEpisode)
             {
                 GUI.color = Muted;
-                Line(right, ref y, "Rimfluence_TabLastEpisode".Translate(house.LastEpisodeHost, house.LastEpisodeGuest ?? "?", house.LastEpisodeSilver.ToString()));
+                Line(right, ref y, "Rimfluence_TabLastEpisode".Translate(house.LastEpisodeHost, house.LastEpisodeGuestCount.ToString(), house.LastEpisodeSilver.ToString()));
                 GUI.color = Color.white;
             }
 
@@ -180,8 +180,8 @@ namespace Rimfluence
             if (active != null)
             {
                 return active.state == PodcastState.Recording
-                    ? "Rimfluence_TabPodcastRecording".Translate(active.host.LabelShort, active.guest.LabelShort, InfluencerUtility.FormatPercent(active.Progress))
-                    : "Rimfluence_TabPodcastGathering".Translate(active.host.LabelShort, active.guest.LabelShort);
+                    ? "Rimfluence_TabPodcastRecording".Translate(active.Host?.LabelShort ?? "?", active.GuestCount.ToString(), InfluencerUtility.FormatPercent(active.Progress))
+                    : "Rimfluence_TabPodcastGathering".Translate(active.Host?.LabelShort ?? "?", active.GuestCount.ToString());
             }
             int cooldown = house.PodcastCooldownTicksLeft;
             return cooldown > 0

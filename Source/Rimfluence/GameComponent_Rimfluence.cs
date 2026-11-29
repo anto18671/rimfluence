@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -30,7 +31,7 @@ namespace Rimfluence
         private List<PodcastSession> sessions = new List<PodcastSession>();
 
         private string lastEpisodeHost;
-        private string lastEpisodeGuest;
+        private int lastEpisodeGuestCount;
         private int lastEpisodeSilver;
 
         private int totalSilverEarned;
@@ -95,7 +96,7 @@ namespace Rimfluence
 
         public bool HasLastEpisode => lastEpisodeHost != null;
         public string LastEpisodeHost => lastEpisodeHost;
-        public string LastEpisodeGuest => lastEpisodeGuest;
+        public int LastEpisodeGuestCount => lastEpisodeGuestCount;
         public int LastEpisodeSilver => lastEpisodeSilver;
 
         public PodcastSession SessionById(int id)
@@ -126,11 +127,11 @@ namespace Rimfluence
             return null;
         }
 
-        public PodcastSession ActiveSessionAt(Thing venue)
+        public PodcastSession ActiveSessionAt(Thing table)
         {
             foreach (PodcastSession s in sessions)
             {
-                if (s.IsActive && s.venue == venue)
+                if (s.IsActive && s.table == table)
                 {
                     return s;
                 }
@@ -220,19 +221,30 @@ namespace Rimfluence
 
         // ---- Podcasts ----------------------------------------------------------
 
-        /// Returns null if a podcast can be recorded with these participants, or
-        /// a player-facing reason why not.
-        public string CanStartPodcast(Pawn host, Pawn guest, Thing venue)
+        private static List<Pawn> Lineup(Pawn host, List<Pawn> guests)
         {
-            if (venue == null || !venue.Spawned || venue.Destroyed)
+            List<Pawn> all = new List<Pawn> { host };
+            all.AddRange(guests);
+            return all;
+        }
+
+        /// Returns null if this podcast can be recorded, or a player-facing
+        /// (lower-case) reason why not.
+        public string CanStartPodcast(Pawn host, List<Pawn> guests, Thing table)
+        {
+            if (!PodcastSeating.IsPodcastTable(table) || !table.Spawned || table.Destroyed)
             {
-                return "Rimfluence_PodcastNoVenue".Translate();
+                return "Rimfluence_PodcastNoTable".Translate();
             }
-            if (host == null || guest == null)
+            if (host == null)
             {
-                return "Rimfluence_PodcastChoosePawns".Translate();
+                return "Rimfluence_PodcastChooseHost".Translate();
             }
-            if (host == guest)
+            if (guests == null || guests.Count < Tuning.PodcastMinGuests)
+            {
+                return "Rimfluence_PodcastChooseGuests".Translate();
+            }
+            if (guests.Contains(host))
             {
                 return "Rimfluence_PodcastSamePawn".Translate();
             }
@@ -245,42 +257,29 @@ namespace Rimfluence
             {
                 return "Rimfluence_PodcastCooldown".Translate(cooldown.ToStringTicksToPeriod());
             }
-            if (!InfluencerUtility.IsPowered(venue))
+            if (!PodcastSeating.RoomOk(table, out _))
             {
-                return "Rimfluence_NoPower".Translate();
+                return "Rimfluence_PodcastNotInRoom".Translate();
             }
-            // An assigned computer hosts podcasts only with its owner taking part.
-            Pawn owner = StreamerComputerOwnership.OwnerOf(venue);
-            if (owner != null && owner != host && owner != guest)
+            List<Pawn> all = Lineup(host, guests);
+            foreach (Pawn p in all)
             {
-                return "Rimfluence_PodcastVenueAssigned".Translate(owner.LabelShort);
+                string problem = ParticipantProblem(p, table);
+                if (problem != null)
+                {
+                    return problem;
+                }
             }
-            if (!InfluencerUtility.TryFindGuestCell(venue, out IntVec3 guestCell))
-            {
-                return "Rimfluence_PodcastNoGuestSeat".Translate();
-            }
-            string participantProblem = ParticipantProblem(host, venue, venue.InteractionCell) ?? ParticipantProblem(guest, venue, guestCell);
-            if (participantProblem != null)
-            {
-                return participantProblem;
-            }
-            // Someone else streaming here blocks the episode; the host or guest
-            // streaming here is fine (their podcast job replaces the stream).
-            Pawn user = venue.Map.reservationManager.FirstRespectedReserver(venue, host);
-            if (user != null && user != host && user != guest)
-            {
-                return "Rimfluence_PodcastVenueInUse".Translate(user.LabelShort);
-            }
-            return null;
+            return PodcastSeating.TryAssignSeats(table, all, out _, out string seatProblem) ? null : seatProblem;
         }
 
-        public static string ParticipantProblem(Pawn pawn, Thing venue, IntVec3 seat)
+        public static string ParticipantProblem(Pawn pawn, Thing table)
         {
             if (pawn.Dead || !pawn.Spawned)
             {
                 return "Rimfluence_PawnUnavailable".Translate(pawn.LabelShort);
             }
-            if (pawn.Map != venue.Map)
+            if (pawn.Map != table.Map)
             {
                 return "Rimfluence_PawnOtherMap".Translate(pawn.LabelShort);
             }
@@ -300,61 +299,93 @@ namespace Rimfluence
             {
                 return "Rimfluence_PawnCannotTalk".Translate(pawn.LabelShort);
             }
-            if (!pawn.CanReach(seat, PathEndMode.OnCell, Danger.Deadly))
+            if (!pawn.CanReach(table, PathEndMode.Touch, Danger.Deadly))
             {
                 return "Rimfluence_PawnCannotReach".Translate(pawn.LabelShort);
             }
             return null;
         }
 
-        public bool TryStartPodcast(Pawn host, Pawn guest, Thing venue, out string failReason)
+        public bool TryStartPodcast(Pawn host, List<Pawn> guests, Thing table, out string failReason)
         {
-            failReason = CanStartPodcast(host, guest, venue);
+            failReason = CanStartPodcast(host, guests, table);
             if (failReason != null)
             {
                 return false;
             }
-            InfluencerUtility.TryFindGuestCell(venue, out IntVec3 guestCell);
+            List<Pawn> all = Lineup(host, guests);
+            PodcastSeating.TryAssignSeats(table, all, out List<IntVec3> seats, out _);
 
             PodcastSession session = new PodcastSession
             {
                 id = nextSessionId++,
-                host = host,
-                guest = guest,
-                venue = venue,
-                guestCell = guestCell,
+                table = table,
                 state = PodcastState.Gathering,
                 createdTick = Now,
             };
+            for (int i = 0; i < all.Count; i++)
+            {
+                session.participants.Add(new PodcastParticipant { pawn = all[i], seat = seats[i], isHost = i == 0 });
+            }
             sessions.Add(session);
 
-            // Guest first: if the guest was streaming at this computer, ending that
-            // job frees the computer before the host reserves it.
-            Job guestJob = JobMaker.MakeJob(RimfluenceDefOf.Rimfluence_PodcastGuest, venue, guestCell);
-            Job hostJob = JobMaker.MakeJob(RimfluenceDefOf.Rimfluence_PodcastHost, venue, venue.InteractionCell);
-            bool guestOk = guest.jobs.TryTakeOrderedJob(guestJob, JobTag.Misc);
-            bool hostOk = guestOk && host.jobs.TryTakeOrderedJob(hostJob, JobTag.Misc);
-            if (!hostOk || !guestOk)
+            // Guests first, host last; any failure cancels the whole episode.
+            List<(Pawn pawn, Job job)> issued = new List<(Pawn, Job)>();
+            foreach (PodcastParticipant entry in session.participants.OrderBy(p => p.isHost))
             {
-                failReason = "Rimfluence_PodcastCouldNotOrder".Translate();
-                Cancel(session, failReason, silent: true);
-                if (guestOk)
+                JobDef role = entry.isHost ? RimfluenceDefOf.Rimfluence_PodcastHost : RimfluenceDefOf.Rimfluence_PodcastGuest;
+                Job job = JobMaker.MakeJob(role, table, entry.seat);
+                if (!entry.pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc))
                 {
-                    guest.jobs.EndCurrentOrQueuedJob(guestJob, JobCondition.InterruptForced);
+                    failReason = "Rimfluence_PodcastCouldNotOrder".Translate();
+                    Cancel(session, failReason, silent: true);
+                    foreach ((Pawn pawn, Job given) in issued)
+                    {
+                        pawn.jobs.EndCurrentOrQueuedJob(given, JobCondition.InterruptForced);
+                    }
+                    return false;
                 }
-                return false;
+                issued.Add((entry.pawn, job));
             }
-            Messages.Message("Rimfluence_PodcastScheduled".Translate(host.LabelShort, guest.LabelShort), new LookTargets(venue), MessageTypeDefOf.NeutralEvent, historical: false);
+            Messages.Message("Rimfluence_PodcastScheduled".Translate(host.LabelShort, guests.Count.ToString()), new LookTargets(table), MessageTypeDefOf.NeutralEvent, historical: false);
             return true;
         }
 
+        /// A participant's podcast job ended without the episode finishing.
+        /// The host leaving cancels the episode; a guest leaving just drops them.
         public void Notify_ParticipantLeft(int sessionId, Pawn pawn)
         {
             PodcastSession session = SessionById(sessionId);
-            if (session != null && session.IsActive)
+            PodcastParticipant entry = session?.EntryFor(pawn);
+            if (session == null || !session.IsActive || entry == null)
+            {
+                return;
+            }
+            if (entry.isHost)
             {
                 Cancel(session, "Rimfluence_PodcastCancelLeft".Translate(pawn.LabelShort));
             }
+            else
+            {
+                // The guest's job is already ending, so it must not be ended again here.
+                DropGuest(session, entry, "Rimfluence_PodcastGuestLeft".Translate(pawn.LabelShort), endJob: false);
+            }
+        }
+
+        private void DropGuest(PodcastSession session, PodcastParticipant entry, string message, bool endJob = true)
+        {
+            session.participants.Remove(entry);
+            Pawn pawn = entry.pawn;
+            if (endJob && pawn != null && pawn.Spawned && pawn.CurJobDef == RimfluenceDefOf.Rimfluence_PodcastGuest)
+            {
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+            }
+            if (session.GuestCount == 0)
+            {
+                Cancel(session, "Rimfluence_PodcastCancelNoGuests".Translate());
+                return;
+            }
+            Messages.Message(message, new LookTargets(session.table), MessageTypeDefOf.NeutralEvent, historical: false);
         }
 
         public void Cancel(PodcastSession session, string reason, bool silent = false)
@@ -368,7 +399,7 @@ namespace Rimfluence
             session.cancelReason = reason;
             if (!silent)
             {
-                Messages.Message("Rimfluence_PodcastCancelled".Translate(reason), new LookTargets(session.venue), MessageTypeDefOf.NegativeEvent);
+                Messages.Message("Rimfluence_PodcastCancelled".Translate(reason), new LookTargets(session.table), MessageTypeDefOf.NegativeEvent);
             }
         }
 
@@ -376,13 +407,15 @@ namespace Rimfluence
         {
             session.state = PodcastState.Recording;
             session.recordingStartedTick = Now;
-            session.hostFollowersAtStart = session.host.Influencer()?.followers ?? 0.0;
-            session.guestFollowersAtStart = session.guest.Influencer()?.followers ?? 0.0;
+            foreach (PodcastParticipant p in session.participants)
+            {
+                p.followersAtStart = p.pawn.Influencer()?.followers ?? 0.0;
+            }
         }
 
         /// The single payout point for a podcast. The state flips to Completed
-        /// before anything is paid, and that state is saved, so a reload can
-        /// never pay the same episode twice.
+        /// before anything is paid, and only unfinished sessions are saved, so a
+        /// reload can never pay the same episode twice.
         private void CompletePodcast(PodcastSession session)
         {
             if (session.state != PodcastState.Recording)
@@ -393,82 +426,65 @@ namespace Rimfluence
             session.finishedTick = Now;
             lastPodcastCompletedTick = Now;
 
-            Pawn host = session.host;
-            Pawn guest = session.guest;
-            double hostStart = session.hostFollowersAtStart;
-            double guestStart = session.guestFollowersAtStart;
-
-            int silver = Formulas.PodcastSilver(hostStart, guestStart);
-            double hostGain = Formulas.PodcastFollowerGain(InfluencerUtility.BeautyOf(host), InfluencerUtility.SocialLevelOf(host), hostStart, guestStart);
-            double guestGain = Formulas.PodcastFollowerGain(InfluencerUtility.BeautyOf(guest), InfluencerUtility.SocialLevelOf(guest), guestStart, hostStart);
+            List<PodcastParticipant> lineup = session.participants.OrderByDescending(p => p.isHost).ToList();
+            double[] starts = lineup.Select(p => Math.Max(0.0, p.followersAtStart)).ToArray();
+            double total = starts.Sum();
+            int silver = Formulas.PodcastSilver(starts);
             session.silverPaid = silver;
-            session.hostGain = hostGain;
-            session.guestGain = guestGain;
 
-            InfluencerUtility.AddFollowers(host, hostGain);
-            InfluencerUtility.AddFollowers(guest, guestGain);
+            int share = silver / lineup.Count;
+            int remainder = silver - share * lineup.Count;
+            List<string> gains = new List<string>();
+            for (int i = 0; i < lineup.Count; i++)
+            {
+                PodcastParticipant p = lineup[i];
+                p.gain = Formulas.PodcastFollowerGain(InfluencerUtility.BeautyOf(p.pawn), InfluencerUtility.SocialLevelOf(p.pawn), starts[i], total - starts[i]);
+                InfluencerUtility.AddFollowers(p.pawn, p.gain);
+                CompInfluencer comp = p.pawn.Influencer();
+                if (comp != null)
+                {
+                    comp.podcastsCompleted++;
+                    comp.silverEarned += share + (p.isHost ? remainder : 0);
+                }
+                gains.Add(p.pawn.LabelShort + " +" + InfluencerUtility.FormatCount(p.gain));
+            }
 
-            int hostShare = (silver + 1) / 2;
-            CompInfluencer hostComp = host.Influencer();
-            CompInfluencer guestComp = guest.Influencer();
-            if (hostComp != null)
-            {
-                hostComp.podcastsCompleted++;
-                hostComp.silverEarned += hostShare;
-            }
-            if (guestComp != null)
-            {
-                guestComp.podcastsCompleted++;
-                guestComp.silverEarned += silver - hostShare;
-            }
             totalPodcasts++;
             totalSilverEarned += silver;
-            lastEpisodeHost = host.LabelShort;
-            lastEpisodeGuest = guest.LabelShort;
+            lastEpisodeHost = session.Host?.LabelShort ?? "?";
+            lastEpisodeGuestCount = session.GuestCount;
             lastEpisodeSilver = silver;
-            InfluencerUtility.SpawnSilver(silver, session.venue.InteractionCell, session.venue.Map);
+            InfluencerUtility.SpawnSilver(silver, session.table.Position, session.table.Map);
 
             Messages.Message(
-                "Rimfluence_PodcastFinished".Translate(host.LabelShort, guest.LabelShort, silver.ToString(), InfluencerUtility.FormatCount(hostGain), InfluencerUtility.FormatCount(guestGain)),
-                new LookTargets(session.venue), MessageTypeDefOf.PositiveEvent);
+                "Rimfluence_PodcastFinished".Translate(session.GuestCount.ToString(), silver.ToString(), string.Join(", ", gains)),
+                new LookTargets(session.table), MessageTypeDefOf.PositiveEvent);
         }
 
-        /// Returns a cancel reason if the session can no longer continue.
+        /// Returns a cancel reason if the whole session can no longer continue.
         private string SessionProblem(PodcastSession s)
         {
-            if (s.host == null || s.guest == null || s.venue == null)
+            if (s.table == null || s.table.Destroyed || !s.table.Spawned)
             {
-                return "Rimfluence_PodcastCancelMissing".Translate();
+                return "Rimfluence_PodcastCancelTable".Translate();
             }
-            if (s.venue.Destroyed || !s.venue.Spawned)
+            Pawn host = s.Host;
+            if (host == null || PawnGone(s, host, RimfluenceDefOf.Rimfluence_PodcastHost))
             {
-                return "Rimfluence_PodcastCancelVenue".Translate();
-            }
-            if (!InfluencerUtility.IsPowered(s.venue))
-            {
-                return "Rimfluence_NoPower".Translate();
-            }
-            foreach (Pawn p in new[] { s.host, s.guest })
-            {
-                if (p.Dead || p.Downed || p.MapHeld != s.venue.Map)
-                {
-                    return "Rimfluence_PodcastCancelLeft".Translate(p.LabelShort);
-                }
-            }
-            // Ordered jobs can sit in the queue for a moment; after that, both
-            // pawns must still be doing their podcast job.
-            if (Now - s.createdTick > 300)
-            {
-                if (!HasJob(s.host, RimfluenceDefOf.Rimfluence_PodcastHost))
-                {
-                    return "Rimfluence_PodcastCancelLeft".Translate(s.host.LabelShort);
-                }
-                if (!HasJob(s.guest, RimfluenceDefOf.Rimfluence_PodcastGuest))
-                {
-                    return "Rimfluence_PodcastCancelLeft".Translate(s.guest.LabelShort);
-                }
+                return "Rimfluence_PodcastCancelLeft".Translate(host?.LabelShort ?? "?");
             }
             return null;
+        }
+
+        private bool PawnGone(PodcastSession s, Pawn pawn, JobDef role)
+        {
+            if (pawn.Dead || pawn.Downed || pawn.MapHeld != s.table.Map)
+            {
+                return true;
+            }
+            // Ordered jobs can sit in the queue for a moment; after that, every
+            // participant must still be doing their podcast job.
+            return Now - s.createdTick > 300 && !HasJob(pawn, role);
         }
 
         private static bool HasJob(Pawn pawn, JobDef def)
@@ -507,9 +523,24 @@ namespace Rimfluence
                     Cancel(s, problem);
                     continue;
                 }
-                bool hostReady = JobDriver_Podcast.IsInPlace(s.host, s, RimfluenceDefOf.Rimfluence_PodcastHost);
-                bool guestReady = JobDriver_Podcast.IsInPlace(s.guest, s, RimfluenceDefOf.Rimfluence_PodcastGuest);
-                if (hostReady && guestReady)
+                foreach (PodcastParticipant guest in s.Guests.ToList())
+                {
+                    if (guest.pawn == null || PawnGone(s, guest.pawn, RimfluenceDefOf.Rimfluence_PodcastGuest))
+                    {
+                        DropGuest(s, guest, "Rimfluence_PodcastGuestLeft".Translate(guest.pawn?.LabelShort ?? "?"));
+                        if (!s.IsActive)
+                        {
+                            break;
+                        }
+                    }
+                }
+                if (!s.IsActive)
+                {
+                    continue;
+                }
+
+                bool everyoneSeated = s.participants.All(p => JobDriver_Podcast.IsInPlace(p, s));
+                if (everyoneSeated)
                 {
                     if (s.state == PodcastState.Gathering)
                     {
@@ -523,7 +554,17 @@ namespace Rimfluence
                 }
                 else if (s.state == PodcastState.Gathering && now - s.createdTick > Tuning.PodcastGatherTimeoutTicks)
                 {
-                    Cancel(s, "Rimfluence_PodcastCancelTimeout".Translate());
+                    // Start without latecomers if the host and at least one guest made it.
+                    List<PodcastParticipant> late = s.participants.Where(p => !JobDriver_Podcast.IsInPlace(p, s)).ToList();
+                    if (late.Any(p => p.isHost) || late.Count >= s.participants.Count - 1)
+                    {
+                        Cancel(s, "Rimfluence_PodcastCancelTimeout".Translate());
+                        continue;
+                    }
+                    foreach (PodcastParticipant p in late)
+                    {
+                        DropGuest(s, p, "Rimfluence_PodcastGuestLate".Translate(p.pawn?.LabelShort ?? "?"));
+                    }
                 }
             }
         }
@@ -569,7 +610,7 @@ namespace Rimfluence
                 Scribe_Collections.Look(ref sessions, "podcastSessions", LookMode.Deep);
             }
             Scribe_Values.Look(ref lastEpisodeHost, "lastEpisodeHost");
-            Scribe_Values.Look(ref lastEpisodeGuest, "lastEpisodeGuest");
+            Scribe_Values.Look(ref lastEpisodeGuestCount, "lastEpisodeGuestCount", 0);
             Scribe_Values.Look(ref lastEpisodeSilver, "lastEpisodeSilver", 0);
             Scribe_Values.Look(ref totalSilverEarned, "totalSilverEarned", 0);
             Scribe_Values.Look(ref totalStreams, "totalStreams", 0);

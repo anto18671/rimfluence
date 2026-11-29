@@ -23,9 +23,9 @@ A RimWorld mod where your colony runs an influencer house. Colonists stream and 
 | **House leader** | Use *Appoint leader* / *Replace leader* in the tab. The leader is saved by the mod itself, not as an Ideology role. While a leader is appointed, every promotion gives 25% more popularity. If the leader dies or leaves the colony, the post is cleared and you get a message. |
 | **House manager desk** (3×1, rotatable) | Job: **Promote the house**. Each completed job raises house popularity. |
 | **Editor desk** (3×1, rotatable) | Job: **Edit content**. Each completed job adds a temporary bonus to the house mood buff; better artists add more. The tab shows the bonus, who made the edit, and how long it lasts. |
-| **Streamer computer** (3×1, rotatable, 250 W) | Job: **Stream**. Each completed stream gives the pawn followers and pays silver into the colony, placed next to the computer. The silver is based on the pawn's audience when the stream started. There is no cooldown: pawns stream according to their stream schedule, and you can also right-click the computer to order **Stream at streamer computer** at any time. **Set owner** assigns the computer to one colonist, like a bed: only that colonist can stream at it, and their name shows under it. Each colonist can own one computer, and podcasts at an assigned computer need the owner as host or guest. |
+| **Streamer computer** (3×1, rotatable, 250 W) | Job: **Stream**. Each completed stream gives the pawn followers and pays silver into the colony, placed next to the computer. The silver is based on the pawn's audience when the stream started. There is no cooldown: pawns stream according to their stream schedule, and you can also right-click the computer to order **Stream at streamer computer** at any time. **Set owner** assigns the computer to one colonist, like a bed: only that colonist can stream at it, and their name shows under it. Each colonist can own one computer. |
 | **Stream schedule** | In the Rimfluence tab, switch to the *Stream schedule* view and click or drag across a colonist's 24 hours. During those hours (the pawn's local time) they stream back-to-back, overriding their normal schedule. They use their own assigned computer if they have one, otherwise the nearest free, powered unassigned computer. They still eat when hungry and go to bed when very tired. Copy, Paste and Clear buttons work per row. New colonists start with no stream hours. |
-| **Podcast** | Use *Record podcast…* in the tab or the *Record podcast* button on a selected computer. Choose a computer, a host and a different guest; the dialog previews the result. The host sits at the computer and the guest sits beside them. The episode pays more silver than either pawn's solo stream, and each pawn gains more followers than from a stream of their own. |
+| **Podcast** | Recorded at a **table** (any dining table, including modded ones) inside an enclosed room. Use *Record podcast…* in the tab or the *Record podcast* button on a selected table. Pick a host and **any number of guests**; the dialog previews each person's gain and the room's free spots. The episode takes the whole room: everyone takes a **chair at the table** first, then **any other chair in the room**, then a **spot on the floor** of the room, always closest to the table first. The episode pays more silver than all the participants' solo streams together, and each participant gains more followers than from a stream of their own. |
 | **Colony buff** | The mood thought "influencer house buzz". Every player colonist gets it, on any map or in a caravan, including colonists with zero followers. |
 | **Market value** | 33 follower milestones. Each one raises the pawn's in-game market value by the amount in the table. Only that pawn is affected. |
 
@@ -68,12 +68,12 @@ beauty factor  = 1.12 ^ min(Beauty, 16)          Beauty = the pawn's PawnBeauty 
 social factor  = 0.4 + 0.08 × Social             Social = effective level, no Rimfluence cap
 
 stream gain    = pawn scale × (20 + 1.5 × √F)                         F = own followers at start
-podcast gain   = pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √P)     P = partner's followers at start
+podcast gain   = pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √O)     O = other participants' combined followers at start
 ```
 
 - **Beauty:** higher Beauty gives more followers, up to and including 16. At equal Social, Beauty 17 (or 40) gives exactly the same gain as Beauty 16. Below zero the factor shrinks but never reaches zero.
 - **Social:** the mod reads the larger of the game's `Level` and `GetUnclampedLevel()`. Vanilla clamps `Level` at 20, but aptitudes and mods that raise the cap can push the effective level past 20, and gains keep growing with it.
-- **Podcast:** the host's and guest's gains are calculated separately, each with that pawn's own Beauty, Social and audience. The 1.75 multiplier plus the never-negative cross-audience term make each gain larger than that pawn's own stream gain.
+- **Podcast:** each participant's gain is calculated separately, with that pawn's own Beauty, Social and audience. The 1.75 multiplier plus the never-negative cross-audience term make each gain larger than that pawn's own stream gain, however many guests there are. The square root keeps big panels from multiplying gains without limit.
 - Followers are stored as a fraction, so small gains are never rounded away. The UI shows whole numbers.
 
 ### All tunables
@@ -87,10 +87,12 @@ podcast gain   = pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √P)     P 
 | | Default | No stream hours |
 | | Silver | 15 + 0.35 × √(followers at stream start), rounded. A 0-follower stream pays **15** |
 | | Social XP per tick | 0.06 |
-| Podcast | Recording duration (once both are seated) | 2,500 ticks: same as a stream, so the two are directly comparable |
+| Podcast | Venue | A table inside an enclosed room. The whole room is used for seating |
+| | Participants | 1 host + at least 1 guest, no maximum (limited by free spots in the room) |
+| | Recording duration (once everyone is seated) | 2,500 ticks: same as a stream, so the two are directly comparable |
 | | Frequency | One finished episode per day, house-wide |
-| | Time allowed to get seated | 7,500 ticks (3 h), then the episode is cancelled |
-| | Silver | 1.3 × (host's solo-stream silver + guest's solo-stream silver), using audiences at recording start |
+| | Time allowed to get seated | 7,500 ticks (3 h). Then recording starts without guests who haven't arrived; it is cancelled only if the host or every guest is missing |
+| | Silver | 1.3 × (sum of every participant's solo-stream silver), using audiences at recording start. It is shared equally in each pawn's *silver earned*, with any remainder going to the host |
 | | Follower multiplier / cross-audience factor | 1.75 / 0.5 |
 | Scaling | Beauty cap / beauty base | 16 / 1.12 per point |
 | | Social factor | 0.4 + 0.08 per level, uncapped |
@@ -108,7 +110,7 @@ podcast gain   = pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √P)     P 
 
 The tables below are output from `BalanceCheck`.
 
-| Followers at start | Stream silver | Stream followers (Beauty 0, Social 6) | Podcast silver (both pawns at this audience) | Podcast followers (each) |
+| Followers at start | Stream silver | Stream followers (Beauty 0, Social 6) | Podcast silver (host + 1 guest, both at this audience) | Podcast followers (each) |
 |---:|---:|---:|---:|---:|
 | 0 | 15 | +17.6 | 39 | +30.8 |
 | 1,000 | 26 | +59.3 | 68 | +117.8 |
@@ -116,7 +118,7 @@ The tables below are output from `BalanceCheck`.
 | 100,000 | 126 | +435.0 | 327 | +900.4 |
 | 1,000,000 | 365 | +1,337.6 | 949 | +2,780.8 |
 
-Day each milestone is reached by a pawn with 4 stream hours a day (4 back-to-back streams); "+ podcasts" adds one episode a day with an equal partner (1 year = 60 days). More stream hours mean faster growth and more silver, at the cost of that pawn's time:
+Day each milestone is reached by a pawn with 4 stream hours a day (4 back-to-back streams); "+ podcasts" adds one episode a day with one guest of equal audience (1 year = 60 days). More stream hours mean faster growth and more silver, at the cost of that pawn's time:
 
 | Pawn | M1 | M5 | M10 | M14 | M16 | M20 | M22 | M25 | M28 | M30 | M33 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -197,11 +199,20 @@ The dev actions menu has a **Rimfluence** category with these shortcuts: *Run se
 
 ### One podcast
 
-1. Click **Record podcast…** in the tab, or select the computer and click **Record podcast**.
-2. Pick a host and a different guest. The preview shows each pawn's podcast gain next to the gain from a solo stream, and the episode's silver next to the two solo-stream payouts. Podcast numbers are always higher.
-3. Click **Record episode**. The host goes to the computer's spot and the guest sits beside them. Recording starts once both are seated, and a progress bar runs over the computer for 1 hour.
-4. When it finishes, a message lists each pawn's gain and the silver earned. One silver stack appears, the tab shows *Last episode: … paid N silver*, and the podcast line counts down 1 day to the next episode.
-5. Drafting either pawn during recording cancels the episode for both, and nothing is paid.
+1. Build a room (walls, a door and a roof) with a dining table and a few chairs around it. A couple of extra chairs elsewhere in the room help with the next steps.
+2. Select the table and click **Record podcast**, or click **Record podcast…** in the Rimfluence tab and pick the table.
+3. Pick a host, then tick guests in the list (*All* ticks everyone available). The dialog shows:
+   - the room's free spots: chairs at the table, other chairs, standing spots;
+   - each guest's podcast gain next to their solo-stream gain;
+   - the host's gain;
+   - the episode's silver next to what all their solo streams would pay.
+
+   Podcast numbers are always higher.
+4. Click **Record episode**. The host takes the best chair at the table. Guests fill the remaining chairs at the table, then the other chairs in the room, then the floor nearest the table, and everyone sits facing the table. Recording starts once everyone is in place, and a progress bar runs over the table for 1 hour.
+5. Tick more guests than there are chairs: the extra guests stand in the room. Tick more guests than the room can hold: the dialog says "*not enough room …*".
+6. When it finishes, a message lists every participant's gain and the silver earned. One silver payout appears by the table, the tab shows *Last episode: … with N guest(s), paid N silver*, and the podcast line counts down 1 day to the next episode.
+7. Draft one guest during recording: that guest drops out and the others carry on. Draft the host: the episode is cancelled for everyone, and nothing is paid.
+8. A table outdoors, or in an unroofed area, is refused with "*the table must be inside an enclosed room*".
 
 ### Both desk jobs
 
@@ -213,11 +224,12 @@ The dev actions menu has a **Rimfluence** category with these shortcuts: *Run se
 
 Open dev actions → **Rimfluence → Run self-check**. The results appear in a dialog and in the log. The check undoes every change it makes. It needs at least two colonists on the map and a clear 5×5 floor area near one of them.
 
-- **Rotations:** each building is spawned in all four rotations. The check confirms that the interaction spot is outside and next to the building, can be stood on, and can be reached; that the right job is offered there (for the computer, that the pawn can stream there); that every building covers exactly 3 tiles; and that the podcast guest has a valid seat. Power connections are ignored for this check.
+- **Rotations:** each building is spawned in all four rotations. The check confirms that the interaction spot is outside and next to the building, can be stood on, and can be reached; that the right job is offered there (for the computer, that the pawn can stream there); and that every building covers exactly 3 tiles. Power connections are ignored for this check.
+- **Podcast seating:** using a table in a room on the current map, the check confirms that spots run chairs at the table, then other chairs, then floor spots. Every spot must be inside the room, with none on the table and none listed twice. When the room fits all able colonists, each gets a different spot, chairs are taken before floor spots, and the host gets the best seat. Nothing is reserved or moved.
 - **Stream schedule:** with no stream hours, or outside them, the schedule never sends the pawn to stream. During a stream hour it outranks scheduled work and hands out a stream job. A computer assigned to someone else is refused, and the pawn's own assigned computer is the one chosen. The check puts the pawn's schedule back afterwards and never changes real assignments.
 - **Market value isolation:** one colonist's followers are moved up to 3 milestones. That colonist's market value must rise by exactly the table difference, and no other colonist's value may change.
 - **House buff:** a colonist with 0 followers must qualify for the buff, and their actual mood thought must equal the house buff.
-- **Rules:** the Beauty cap, Social above 20, podcast beating stream, the starting payout, and the highest milestone applying when several are crossed.
+- **Rules:** the Beauty cap, Social above 20, a podcast (also with 5 guests) beating each participant's stream, the starting payout, and the highest milestone applying when several are crossed.
 
 You can also check these by hand:
 
@@ -243,7 +255,7 @@ You can also check these by hand:
 - **Stream schedule** is a separate layer from the vanilla Schedule tab. Adding a new vanilla time assignment is not an option: `JobGiver_Work` throws on unknown assignments, and the Schedule tab's paint buttons are hard-coded. Instead, an XML patch adds `JobGiver_StreamOnSchedule` to the colonist need/work priority sorter. Its priority is 0 outside stream hours, so nothing changes for unscheduled pawns.
 - **House data** (`GameComponent_Rimfluence`) holds popularity, the leader, the edit bonus, podcast sessions and totals. It is separate from follower counts.
 - **Paying exactly once.** Streams pay in a final instant step guarded by a saved `workCompleted` flag; the audience at stream start is saved with the job. Podcasts pay in one place, and the session switches to *Completed* before anything is paid. Only unfinished sessions are saved, so a reload can never replay a payout.
-- **The podcast "ritual"** is a dialog plus a two-pawn session, not an Ideology ritual, so it works without DLC. If either pawn leaves, is downed, gets drafted, or the computer loses power, the episode is cancelled for both.
+- **The podcast "ritual"** is a dialog plus a multi-pawn session at a table, not an Ideology ritual, so it works without DLC. Seats are worked out when the episode starts (`PodcastSeating`) and saved with each participant, so a reload sends everyone back to the same spot. A guest who leaves, is downed or gets drafted just drops out. If the host leaves, or the table is destroyed, the episode is cancelled for everyone. The *Record podcast* button is added at startup to every table def (surface type *Eat* plus a gather spot), so modded tables work too.
 
 ## Repository layout
 

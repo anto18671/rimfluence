@@ -109,6 +109,21 @@ internal static class Program
         }
         Rule("Podcast: host and guest each gain more than from their own comparable stream", podcastGain);
         Rule("Podcast pays more silver than the host's and guest's comparable streams combined", podcastSilver);
+        bool panelOk = true;
+        foreach (int size in new[] { 2, 3, 6, 12, 25 })
+        {
+            double[] panel = Enumerable.Range(0, size).Select(i => Math.Pow(7.0, i % 8)).ToArray();
+            double total = panel.Sum();
+            panelOk &= Formulas.PodcastSilver(panel) > panel.Sum(f => Formulas.StreamSilver(f));
+            foreach (double b in beauties)
+            {
+                foreach (double s in socials)
+                {
+                    panelOk &= panel.All(f => Formulas.PodcastFollowerGain(b, s, f, total - f) > Formulas.StreamFollowerGain(b, s, f));
+                }
+            }
+        }
+        Rule("Any number of guests (2-25 participants): every participant beats their own stream; silver beats all solo streams combined", panelOk);
         Rule("A 0-follower stream pays silver (starting payout)", Formulas.StreamSilver(0) > 0);
 
         bool silverGrows = true;
