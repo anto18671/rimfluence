@@ -203,7 +203,7 @@ In game, *Milestone table* in the Rimfluence tab shows the same list.
 
 1. Start a colony with at least 3 colonists.
 2. Turn on **Development mode** (Options), then **God mode** in the dev toolbar, so that buildings appear instantly.
-3. Open **Architect → Rimfluence** and place a **streamer computer**, a **house manager desk** and an **editor desk**.
+3. Open **Architect → Production** and place a **streamer computer**, a **house manager desk** and an **editor desk**.
 4. Give the computer power. For example, in God mode place a solar generator (in daylight) or a wood-fired generator next to it, joined by a power conduit. The computer's inspect pane should not say "no power".
 5. In the Rimfluence tab, click **Appoint leader** and pick a colonist who can do Social work. In the **Work** tab, make sure **manage** is enabled for that leader. Streaming and editing need no work type.
 
@@ -305,7 +305,7 @@ You can also check these by hand:
 About/                  About.xml, Preview.png
 LoadFolders.xml         loads / and 1.7/ on RimWorld 1.7
 1.7/Assemblies/         Rimfluence.dll (built)
-Defs/                   buildings, jobs, work types, work givers, thought, main button, architect tab
+Defs/                   buildings, jobs, work types, work givers, thought, main button
 Patches/                adds the schedule job giver to the colonist think tree
 Languages/English/      all UI text (Keyed)
 Textures/               building textures (4 rotations each), podcast and ticket icons

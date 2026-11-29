@@ -28,7 +28,7 @@
     <thingCategories>
       <li>BuildingsMisc</li>
     </thingCategories>
-    <designationCategory>Rimfluence</designationCategory>
+    <designationCategory>Production</designationCategory>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <noRightClickDraftAttack>true</noRightClickDraftAttack>
     <constructEffect>ConstructMetal</constructEffect>
