@@ -13,7 +13,7 @@
 
   <!-- Pawn inspect pane and market value explanation -->
   <Rimfluence_InspectFollowers>Followers: {0} (milestone {1}/{2}, market value +{3} silver)</Rimfluence_InspectFollowers>
-  <Rimfluence_StatExplanation>Rimfluence milestone {0} ({1} followers): +{2}</Rimfluence_StatExplanation>
+  <Rimfluence_StatExplanation>Rimfluence followers ({0}): +{1}</Rimfluence_StatExplanation>
 
   <!-- Messages -->
   <Rimfluence_MilestoneReached>{0} reached Rimfluence milestone {1} ({2}, {3} followers). Market value bonus is now +{4} silver.</Rimfluence_MilestoneReached>
@@ -219,7 +219,7 @@
   <Rimfluence_MilestoneCell>{0}/{1} {2}</Rimfluence_MilestoneCell>
   <Rimfluence_SilverAmount>{0} silver</Rimfluence_SilverAmount>
   <Rimfluence_MaxMilestone>All milestones reached</Rimfluence_MaxMilestone>
-  <Rimfluence_MarketValueTip>This pawn's in-game market value, including +{0} silver from Rimfluence milestones.</Rimfluence_MarketValueTip>
+  <Rimfluence_MarketValueTip>This pawn's in-game market value, including +{0} silver from their Rimfluence followers.</Rimfluence_MarketValueTip>
   <Rimfluence_TipPawn>{0}\n\nStreams: {1}\nPodcasts: {2}\nTickets handled: {3}\nEdits: {4}\n\n{5}\n\nClick to select.</Rimfluence_TipPawn>
   <Rimfluence_TipSchedule>Stream hours: {0} ({1} h/day).</Rimfluence_TipSchedule>
   <Rimfluence_TipEditSchedule>Edit hours: {0} ({1} h/day).</Rimfluence_TipEditSchedule>

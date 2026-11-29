@@ -80,9 +80,10 @@ namespace Rimfluence
             {
                 Milestone reached = Tuning.Milestones[after];
                 int crossed = after - before;
+                string bonus = FormatCount(comp.MarketValueBonus);
                 string text = crossed > 1
-                    ? "Rimfluence_MilestoneReachedMulti".Translate(pawn.LabelShort, (after + 1).ToString(), TierLabel(reached.tier), FormatCount(reached.followers), FormatCount(reached.totalMarketValueBonus), crossed.ToString())
-                    : "Rimfluence_MilestoneReached".Translate(pawn.LabelShort, (after + 1).ToString(), TierLabel(reached.tier), FormatCount(reached.followers), FormatCount(reached.totalMarketValueBonus));
+                    ? "Rimfluence_MilestoneReachedMulti".Translate(pawn.LabelShort, (after + 1).ToString(), TierLabel(reached.tier), FormatCount(reached.followers), bonus, crossed.ToString())
+                    : "Rimfluence_MilestoneReached".Translate(pawn.LabelShort, (after + 1).ToString(), TierLabel(reached.tier), FormatCount(reached.followers), bonus);
                 Messages.Message(text, pawn, MessageTypeDefOf.PositiveEvent);
             }
         }

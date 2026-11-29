@@ -391,7 +391,7 @@ namespace Rimfluence
             Widgets.Label(new Rect(x + 4f, row.y, Columns[2] - 8f, row.height), milestoneText.Truncate(Columns[2] - 8f));
             x += Columns[2];
 
-            // Market value bonus (silver) from milestones
+            // Market value bonus (silver) from followers
             int bonus = Formulas.MarketValueBonusFor(followers);
             GUI.color = bonus > 0 ? Good : Muted;
             Widgets.Label(new Rect(x + 4f, row.y, Columns[3] - 8f, row.height), "Rimfluence_SilverAmount".Translate("+" + InfluencerUtility.FormatCount(bonus)));
@@ -415,7 +415,7 @@ namespace Rimfluence
             Widgets.Label(new Rect(x + 4f, row.y, Columns[5] - 8f, row.height), "Rimfluence_SilverAmount".Translate(InfluencerUtility.FormatCount(comp?.silverEarned ?? 0)));
             x += Columns[5];
 
-            // Live in-game market value, which includes the milestone bonus
+            // Live in-game market value, which includes the follower bonus
             Rect valueRect = new Rect(x + 4f, row.y, Columns[6] - 8f, row.height);
             Widgets.Label(valueRect, pawn.MarketValue.ToStringMoney());
             TooltipHandler.TipRegion(valueRect, "Rimfluence_MarketValueTip".Translate(InfluencerUtility.FormatCount(bonus)));

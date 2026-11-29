@@ -104,12 +104,13 @@ namespace Rimfluence
         public const int FinishedSessionKeepTicks = TicksPerHour;  // finished podcast records kept 1 h for drivers/UI
 
         // =====================================================================
-        // Market-value milestones: exactly 33 strictly increasing follower
-        // thresholds. Bonus is the TOTAL market-value bonus (silver) at that
-        // milestone, not an increment. All bonuses are multiples of 5 because
-        // RimWorld rounds market values above 200 to the nearest 5.
+        // The 33 milestones give the total market-value bonus at each threshold.
+        // The bonus grows between thresholds in steps of 5 silver, matching
+        // RimWorld's market-value rounding above 200.
         // Tier indexes map to Languages/English/Keyed "Rimfluence_Tier{n}".
         // =====================================================================
+
+        public const int MarketValueBonusStep = 5;
 
         public static readonly Milestone[] Milestones =
         {
@@ -141,11 +142,11 @@ namespace Rimfluence
             new Milestone(   400_000, 5_400, 5),
             new Milestone(   575_000, 6_700, 5),
             new Milestone(   825_000, 8_300, 5),
-            new Milestone( 1_200_000, 10_300, 6),
-            new Milestone( 1_700_000, 12_800, 6),
-            new Milestone( 2_500_000, 15_900, 6),
-            new Milestone( 3_500_000, 19_700, 7),
-            new Milestone( 5_000_000, 24_400, 7),
+            new Milestone( 1_200_000, 10_500, 6),
+            new Milestone( 1_700_000, 13_300, 6),
+            new Milestone( 2_500_000, 16_850, 6),
+            new Milestone( 3_500_000, 21_250, 7),
+            new Milestone( 5_000_000, 26_800, 7),
         };
 
         public const int RequiredMilestoneCount = 33;

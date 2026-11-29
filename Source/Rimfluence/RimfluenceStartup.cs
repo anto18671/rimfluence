@@ -61,7 +61,7 @@ namespace Rimfluence
                 }
             }
 
-            // The milestone bonus is a flat silver offset. It goes at the END of the
+            // The follower bonus is a flat silver offset. It goes at the END of the
             // market value parts so health/age factors never scale it. Pawn market
             // value ignores ThingComp offsets, which is why this is a StatPart.
             AddMilestonePart(StatDefOf.MarketValue);

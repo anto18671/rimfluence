@@ -170,14 +170,13 @@ namespace Rimfluence
                 {
                     comp.followers = 0.0;
                     before = colonists.ToDictionary(p => p, p => p.MarketValue);
-                    oldIndex = -1;
                     target = 2;
                 }
-                int expected = Tuning.Milestones[target].totalMarketValueBonus - (oldIndex < 0 ? 0 : Tuning.Milestones[oldIndex].totalMarketValueBonus);
+                int expected = Tuning.Milestones[target].totalMarketValueBonus - comp.MarketValueBonus;
                 comp.followers = Tuning.Milestones[target].followers;
 
                 float delta = subject.MarketValue - before[subject];
-                Check(subject.LabelShort + "'s market value rises by exactly the table bonus (milestone " + (oldIndex + 1) + " -> " + (target + 1) + ")",
+                Check(subject.LabelShort + "'s market value rises by exactly the change in follower bonus",
                     Math.Abs(delta - expected) < 0.01f, "expected +" + expected + ", got " + InfluencerUtility.FormatNumber(delta, "+0.##;-0.##"));
 
                 List<string> changed = colonists.Where(p => p != subject && Math.Abs(p.MarketValue - before[p]) > 0.01f).Select(p => p.LabelShort).ToList();

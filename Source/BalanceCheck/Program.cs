@@ -57,7 +57,7 @@ internal static class Program
         Milestone[] table = Tuning.Milestones;
 
         Rule("Milestone table: exactly 33, thresholds and bonuses strictly increasing", Formulas.ValidateMilestoneTable() == null && table.Length == 33);
-        Rule("Every bonus is a multiple of 5 (market value rounds to 5 above 200)", table.All(m => m.totalMarketValueBonus % 5 == 0));
+        Rule("Every milestone bonus matches market value rounding", table.All(m => m.totalMarketValueBonus % Tuning.MarketValueBonusStep == 0));
 
         double[] socials = { 0, 3, 6, 10, 15, 20, 25, 40 };
         double[] audiences = { 0, 50, 1000, 100000, 5000000 };
@@ -182,8 +182,24 @@ internal static class Program
             }
         }
         highest &= Formulas.MilestoneIndexFor(table[11].followers + 5) == 11;  // jump from 0 straight past 12 thresholds
-        highest &= Formulas.MarketValueBonusFor(table[11].followers + 5) == table[11].totalMarketValueBonus;
         Rule("Highest threshold reached wins, including several crossed in one gain", highest);
+
+        bool smoothBonus = Formulas.MarketValueBonusFor(0) == 0 && Formulas.MarketValueBonusFor(-1) == 0;
+        long previousFollowers = 0;
+        int previousBonus = 0;
+        foreach (Milestone milestone in table)
+        {
+            int midpointBonus = Formulas.MarketValueBonusFor((previousFollowers + milestone.followers) / 2.0);
+            double expectedMidpoint = (previousBonus + milestone.totalMarketValueBonus) / 2.0;
+            smoothBonus &= Math.Abs(midpointBonus - expectedMidpoint) <= Tuning.MarketValueBonusStep / 2.0;
+            smoothBonus &= midpointBonus % Tuning.MarketValueBonusStep == 0;
+            smoothBonus &= Formulas.MarketValueBonusFor(milestone.followers - 0.001) == milestone.totalMarketValueBonus;
+            smoothBonus &= Formulas.MarketValueBonusFor(milestone.followers) == milestone.totalMarketValueBonus;
+            previousFollowers = milestone.followers;
+            previousBonus = milestone.totalMarketValueBonus;
+        }
+        smoothBonus &= Formulas.MarketValueBonusFor(double.MaxValue) == table[table.Length - 1].totalMarketValueBonus;
+        Rule("Market value grows between milestones and caps at the final bonus", smoothBonus);
         Console.WriteLine();
     }
 

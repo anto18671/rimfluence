@@ -28,7 +28,7 @@ A RimWorld mod where your colony runs an influencer house. Colonists stream and 
 | **House tickets** | While the house has a leader and at least one manager desk, tickets arrive about four times a day (at most 8 waiting): **fan mail**, **press interviews**, **sponsorship offers** (silver), **collab requests** (followers for one named colonist) and **PR crises**. Each has a deadline. The leader handles them at the manager desk through the Managing work type, pinned tickets first, then the one that expires soonest. Rewards grow with the leader's Social. In the Tickets view you can **Pin** or **Dismiss** a ticket and see recent results. An expired ticket is simply lost, but a PR crisis that expires, or is dismissed, costs 10% of popularity. Sponsorships and crises only start once the house has some popularity. |
 | **Podcast** | Recorded at a **table** (any dining table, including modded ones) inside an enclosed room. Use *Record podcast…* in the tab or the *Record podcast* button on a selected table. Pick a host and **any number of guests**; the dialog previews each person's gain and the room's free spots. The episode takes the whole room: everyone takes a **chair at the table** first, then **any other chair in the room**, then a **spot on the floor** of the room, always closest to the table first. The episode pays more silver than all the participants' solo streams together, and each participant gains more followers than from a stream of their own. |
 | **Colony buff** | The mood thought "influencer house buzz". Every player colonist gets it, on any map or in a caravan, including colonists with zero followers. |
-| **Market value** | 33 follower milestones. Each one raises the pawn's in-game market value by the amount in the table. Only that pawn is affected. |
+| **Market value** | A pawn's followers gradually raise their in-game market value. The 33 milestones show the bonus at specific follower counts. |
 
 New Work tab column: **manage** (Social work), between Art and Crafting. Only the house leader ever gets work from it; it sets how high the leader puts the ticket inbox among their other jobs. Streaming and editing are not Work tab jobs: the Rimfluence schedule controls them, and any colonist who is able can be scheduled. Editing needs Sight, Manipulation and Artistic work.
 
@@ -158,7 +158,7 @@ An editor adds +1.0 at Artistic 0, +2.5 at Artistic 10 and +4.0 at Artistic 20. 
 
 ## Milestone table
 
-There are exactly 33 thresholds, and both thresholds and bonuses strictly increase. The bonus listed is the pawn's **total** market-value bonus at that milestone; it is not added to the previous rows. The highest milestone reached applies, so a podcast that crosses three thresholds at once jumps straight to the third. All bonuses are multiples of 5 because RimWorld rounds market values above 200 to the nearest 5, which keeps the increase exact.
+Each of the 33 milestones shows the pawn's **total** market-value bonus at that follower count. The bonus rises proportionally between milestones, starting at zero and rounding to the nearest 5 silver to match RimWorld's market-value rounding above 200. It caps at +26,800 silver at 5 million followers.
 
 | # | Followers | Total market value bonus (silver) | Tier |
 |---:|---:|---:|---|
@@ -190,11 +190,11 @@ There are exactly 33 thresholds, and both thresholds and bonuses strictly increa
 | 26 | 400,000 | +5,400 | Celebrity |
 | 27 | 575,000 | +6,700 | Celebrity |
 | 28 | 825,000 | +8,300 | Celebrity |
-| 29 | 1,200,000 | +10,300 | Megastar |
-| 30 | 1,700,000 | +12,800 | Megastar |
-| 31 | 2,500,000 | +15,900 | Megastar |
-| 32 | 3,500,000 | +19,700 | Rim icon |
-| 33 | 5,000,000 | +24,400 | Rim icon |
+| 29 | 1,200,000 | +10,500 | Megastar |
+| 30 | 1,700,000 | +13,300 | Megastar |
+| 31 | 2,500,000 | +16,850 | Megastar |
+| 32 | 3,500,000 | +21,250 | Rim icon |
+| 33 | 5,000,000 | +26,800 | Rim icon |
 
 In game, *Milestone table* in the Rimfluence tab shows the same list.
 
@@ -267,14 +267,14 @@ Open dev actions → **Rimfluence → Run self-check**. The results appear in a 
 - **Podcast seating:** using a table in a room on the current map, the check confirms that spots run chairs at the table, then other chairs, then floor spots. Every spot must be inside the room, with none on the table and none listed twice. When the room fits all able colonists, each gets a different spot, chairs are taken before floor spots, and the host gets the best seat. Nothing is reserved or moved.
 - **House manager desk and tickets:** a colonist who is not the leader is refused with a reason and never gets the job on their own; with an empty inbox the leader gets nothing; the leader takes the ticket that expires soonest, and a pinned ticket before any unpinned one.
 - **Schedule, Stream and Edit hours:** with an empty schedule, or outside those hours, the pawn is never sent. During a Stream (Edit) hour the schedule outranks scheduled work and hands out a stream (edit) job. A computer or editor desk assigned to someone else is refused, and the pawn's own one is chosen. The check puts the pawn's schedule back afterwards and never changes real assignments.
-- **Market value isolation:** one colonist's followers are moved up to 3 milestones. That colonist's market value must rise by exactly the table difference, and no other colonist's value may change.
+- **Market value isolation** moves one colonist up to three milestones. Their market value must rise by the difference between their starting bonus and their new milestone bonus, while other colonists keep their original values.
 - **House buff:** a colonist with 0 followers must qualify for the buff, and their actual mood thought must equal the house buff.
 - **Rules:** the Beauty cap, Social above 20, a podcast (also with 5 guests) beating each participant's stream, the starting payout, the highest milestone applying when several are crossed, every ticket helping (more with a more social leader), and no sponsorships or crises for a brand-new house.
 
 You can also check these by hand:
 
 - **Rotations:** place each building while rotating with Q/E. The chair icon follows the front of the texture. Order a job at each rotation.
-- **Market value:** use *Jump 3 milestones* on one pawn. In the tab, only that pawn's *Market value* changes. Its info card's market value breakdown lists "*Rimfluence milestone N …: +X*".
+- For **market value**, use *+1,000 followers* or *Jump 3 milestones* on one pawn. The tab shows the pawn's new *Market value*, and the info card's market value breakdown shows how much silver their Rimfluence followers add.
 - **Zero-follower buff:** use *House popularity +500*, then check the Needs tab of a colonist who has never streamed.
 
 ### Save and reload

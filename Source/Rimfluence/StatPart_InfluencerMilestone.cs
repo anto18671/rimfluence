@@ -3,8 +3,7 @@ using Verse;
 
 namespace Rimfluence
 {
-    /// Adds the pawn's milestone bonus (silver) to its market value. Only the pawn
-    /// whose followers reached the milestone is affected.
+    /// Adds a silver bonus to the pawn's market value based on its followers.
     public class StatPart_InfluencerMilestone : StatPart
     {
         public override void TransformValue(StatRequest req, ref float val)
@@ -23,14 +22,14 @@ namespace Rimfluence
                 return null;
             }
             CompInfluencer comp = pawn.Influencer();
-            if (comp == null || comp.MarketValueBonus <= 0)
+            int bonus = comp?.MarketValueBonus ?? 0;
+            if (bonus <= 0)
             {
                 return null;
             }
             return "Rimfluence_StatExplanation".Translate(
-                comp.MilestoneNumber.ToString(),
                 InfluencerUtility.FormatCount(comp.followers),
-                InfluencerUtility.FormatCount(comp.MarketValueBonus));
+                InfluencerUtility.FormatCount(bonus));
         }
 
         private static int BonusFor(StatRequest req)

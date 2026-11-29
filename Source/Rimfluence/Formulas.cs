@@ -206,15 +206,34 @@ namespace Rimfluence
 
         public static int MarketValueBonusFor(double followers)
         {
+            if (followers <= 0.0 || double.IsNaN(followers))
+            {
+                return 0;
+            }
+
+            Milestone[] table = Tuning.Milestones;
             int index = MilestoneIndexFor(followers);
-            return index < 0 ? 0 : Tuning.Milestones[index].totalMarketValueBonus;
+            int lowerBonus = index < 0 ? 0 : table[index].totalMarketValueBonus;
+            if (index == table.Length - 1)
+            {
+                return lowerBonus;
+            }
+
+            int upperBonus = table[index + 1].totalMarketValueBonus;
+            double progress = ProgressToNextMilestone(followers, index);
+            double bonus = lowerBonus + (upperBonus - lowerBonus) * progress;
+            return (int)Math.Round(bonus / Tuning.MarketValueBonusStep, MidpointRounding.AwayFromZero) * Tuning.MarketValueBonusStep;
         }
 
         /// Fraction (0..1) of the way from the current milestone (or 0) to the
         /// next one. Returns 1 once the last milestone is reached.
         public static double ProgressToNextMilestone(double followers)
         {
-            int index = MilestoneIndexFor(followers);
+            return ProgressToNextMilestone(followers, MilestoneIndexFor(followers));
+        }
+
+        private static double ProgressToNextMilestone(double followers, int index)
+        {
             if (index >= Tuning.Milestones.Length - 1)
             {
                 return 1.0;
