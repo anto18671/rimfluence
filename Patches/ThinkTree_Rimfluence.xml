@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!--
+    Stream schedule: add the stream job giver to the colonist need/work priority
+    sorter. Its priority (Tuning.StreamSchedulePriority = 9.2) is non-zero only
+    during the pawn's stream hours, so outside those hours nothing changes.
+  -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThinkTreeDef[defName="MainColonistBehaviorCore"]/thinkRoot/subNodes/li[@Class="ThinkNode_PrioritySorter"]/subNodes</xpath>
+    <value>
+      <li Class="Rimfluence.JobGiver_StreamOnSchedule"/>
+    </value>
+  </Operation>
+
+</Patch>

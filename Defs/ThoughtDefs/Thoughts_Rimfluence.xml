@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Colony-wide house buff. The real mood value comes from Thought_HouseBuzz
+    (house popularity + the editor's temporary bonus); baseMoodEffect here is
+    only a placeholder. validWhileDespawned keeps it for colonists in caravans.
+  -->
+  <ThoughtDef>
+    <defName>Rimfluence_HouseBuzz</defName>
+    <workerClass>Rimfluence.ThoughtWorker_HouseBuzz</workerClass>
+    <thoughtClass>Rimfluence.Thought_HouseBuzz</thoughtClass>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <li>
+        <label>influencer house buzz</label>
+        <description>Our house is the talk of the rim. Everyone who lives here enjoys the attention, whether or not they ever go on stream.</description>
+        <baseMoodEffect>1</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

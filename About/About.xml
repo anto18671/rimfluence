@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Rimfluence</name>
+  <author>anto18671</author>
+  <packageId>anto18671.rimfluence</packageId>
+  <modVersion>0.1.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>Run an influencer house.
+
+Colonists stream at a three-tile streamer computer to grow their own audience. Every stream pays the colony silver based on that pawn's followers, and 33 follower milestones raise the pawn's actual market value. Pair a host with a guest to record a podcast: it pays more than a stream and grows both audiences faster.
+
+The house also has a shared popularity score. A house manager promotes it at the manager desk, an editor polishes content at the editor desk, and together they give every colonist a mood bonus, including colonists who never stream.
+
+Open the Rimfluence tab to see popularity, the colony buff, the house leader and every influencer.
+
+No DLC required. Requires RimWorld 1.7.</description>
+</ModMetaData>

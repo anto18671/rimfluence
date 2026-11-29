@@ -1,0 +1,259 @@
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace Rimfluence
+{
+    /// Walk to the station's interaction cell (which rotates with the building),
+    /// work there for a fixed time, then complete exactly once.
+    public abstract class JobDriver_StationWork : JobDriver
+    {
+        private bool workCompleted;
+
+        protected Thing Station => job.GetTarget(TargetIndex.A).Thing;
+
+        protected abstract int WorkTicks { get; }
+
+        protected abstract SkillDef WorkSkill { get; }
+
+        protected abstract float XpPerTick { get; }
+
+        protected virtual bool RequiresPower => false;
+
+        protected virtual void OnWorkStarted()
+        {
+        }
+
+        protected abstract void OnWorkCompleted();
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            return pawn.Reserve(Station, job, 1, -1, null, errorOnFailed)
+                && pawn.ReserveSittableOrSpot(Station.InteractionCell, job, errorOnFailed);
+        }
+
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOnDespawnedNullOrForbidden(TargetIndex.A);
+            if (RequiresPower)
+            {
+                this.FailOn(() => !InfluencerUtility.IsPowered(Station));
+            }
+            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.InteractionCell);
+
+            Toil work = ToilMaker.MakeToil("RimfluenceStationWork");
+            work.initAction = OnWorkStarted;
+            work.tickIntervalAction = delta =>
+            {
+                pawn.skills?.Learn(WorkSkill, XpPerTick * delta);
+                pawn.GainComfortFromCellIfPossible(delta, chairsOnly: true);
+            };
+            work.FailOnCannotTouch(TargetIndex.A, PathEndMode.InteractionCell);
+            work.defaultCompleteMode = ToilCompleteMode.Delay;
+            work.defaultDuration = WorkTicks;
+            work.WithProgressBarToilDelay(TargetIndex.A);
+            work.activeSkill = () => WorkSkill;
+            yield return work;
+
+            Toil finish = ToilMaker.MakeToil("RimfluenceStationFinish");
+            finish.initAction = () =>
+            {
+                if (workCompleted)
+                {
+                    return;
+                }
+                workCompleted = true;
+                OnWorkCompleted();
+            };
+            finish.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return finish;
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref workCompleted, "rimfluenceWorkCompleted", false);
+        }
+    }
+
+    public class JobDriver_Stream : JobDriver_StationWork
+    {
+        /// Audience when the stream began; the payout is based on this, not on
+        /// the (larger) audience at the end. Saved, so a reload keeps it.
+        private double followersAtStart = -1.0;
+
+        protected override int WorkTicks => Tuning.StreamDurationTicks;
+        protected override SkillDef WorkSkill => SkillDefOf.Social;
+        protected override float XpPerTick => Tuning.StreamSocialXpPerTick;
+        protected override bool RequiresPower => true;
+
+        protected override void OnWorkStarted()
+        {
+            if (followersAtStart < 0.0)
+            {
+                followersAtStart = pawn.Influencer()?.followers ?? 0.0;
+            }
+        }
+
+        protected override void OnWorkCompleted()
+        {
+            double start = followersAtStart >= 0.0 ? followersAtStart : (pawn.Influencer()?.followers ?? 0.0);
+            InfluencerUtility.CompleteStream(pawn, Station, start);
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref followersAtStart, "rimfluenceFollowersAtStart", -1.0);
+        }
+    }
+
+    public class JobDriver_PromoteHouse : JobDriver_StationWork
+    {
+        protected override int WorkTicks => Tuning.PromoteDurationTicks;
+        protected override SkillDef WorkSkill => SkillDefOf.Social;
+        protected override float XpPerTick => Tuning.PromoteSocialXpPerTick;
+
+        protected override void OnWorkCompleted()
+        {
+            GameComponent_Rimfluence.Instance?.Promote(pawn);
+        }
+    }
+
+    public class JobDriver_EditContent : JobDriver_StationWork
+    {
+        protected override int WorkTicks => Tuning.EditDurationTicks;
+        protected override SkillDef WorkSkill => SkillDefOf.Artistic;
+        protected override float XpPerTick => Tuning.EditArtisticXpPerTick;
+
+        protected override void OnWorkCompleted()
+        {
+            GameComponent_Rimfluence.Instance?.ApplyEdit(pawn);
+        }
+    }
+
+    /// Host (job Rimfluence_PodcastHost, seat = computer's interaction cell) or
+    /// guest (job Rimfluence_PodcastGuest, seat beside the host). The drivers only
+    /// walk and wait in place; GameComponent_Rimfluence counts progress while both
+    /// are seated and pays out once, then both jobs end as Succeeded.
+    public class JobDriver_Podcast : JobDriver
+    {
+        private int sessionId;
+        private bool seated;
+
+        private bool IsHost => job.def == RimfluenceDefOf.Rimfluence_PodcastHost;
+        private Thing Venue => job.GetTarget(TargetIndex.A).Thing;
+        private IntVec3 Seat => job.GetTarget(TargetIndex.B).Cell;
+
+        private PodcastSession Session => GameComponent_Rimfluence.Instance?.SessionById(sessionId);
+
+        public bool InPlace => seated && pawn.Position == Seat;
+
+        public static bool IsInPlace(Pawn pawn, PodcastSession session, JobDef role)
+        {
+            return pawn != null
+                && pawn.Spawned
+                && pawn.CurJobDef == role
+                && pawn.jobs.curDriver is JobDriver_Podcast driver
+                && driver.sessionId == session.id
+                && driver.InPlace;
+        }
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            if (IsHost && !pawn.Reserve(Venue, job, 1, -1, null, errorOnFailed))
+            {
+                return false;
+            }
+            return pawn.ReserveSittableOrSpot(Seat, job, errorOnFailed);
+        }
+
+        public override void Notify_Starting()
+        {
+            base.Notify_Starting();
+            if (sessionId == 0)
+            {
+                sessionId = GameComponent_Rimfluence.Instance?.ActiveSessionFor(pawn)?.id ?? 0;
+            }
+        }
+
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOnDespawnedOrNull(TargetIndex.A);
+            this.FailOn(() =>
+            {
+                PodcastSession s = Session;
+                return s == null || s.state == PodcastState.Cancelled;
+            });
+            AddFinishAction(condition =>
+            {
+                if (condition != JobCondition.Succeeded)
+                {
+                    GameComponent_Rimfluence.Instance?.Notify_ParticipantLeft(sessionId, pawn);
+                }
+            });
+
+            yield return Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
+
+            Toil record = ToilMaker.MakeToil("RimfluenceRecordPodcast");
+            record.initAction = () =>
+            {
+                seated = true;
+                pawn.pather.StopDead();
+            };
+            record.tickAction = () =>
+            {
+                PodcastSession s = Session;
+                if (s == null || s.state == PodcastState.Cancelled)
+                {
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
+                if (s.state == PodcastState.Completed)
+                {
+                    EndJobWith(JobCondition.Succeeded);
+                    return;
+                }
+                pawn.rotationTracker.FaceTarget(Venue);
+            };
+            record.tickIntervalAction = delta =>
+            {
+                if (Session?.state == PodcastState.Recording)
+                {
+                    pawn.skills?.Learn(SkillDefOf.Social, Tuning.PodcastSocialXpPerTick * delta);
+                }
+                pawn.GainComfortFromCellIfPossible(delta, chairsOnly: true);
+            };
+            record.handlingFacing = true;
+            record.socialMode = RandomSocialMode.Off;
+            record.defaultCompleteMode = ToilCompleteMode.Never;
+            record.activeSkill = () => SkillDefOf.Social;
+            if (IsHost)
+            {
+                record.WithProgressBar(TargetIndex.A, () => Session?.Progress ?? 0f);
+            }
+            yield return record;
+        }
+
+        public override string GetReport()
+        {
+            PodcastSession s = Session;
+            if (s == null)
+            {
+                return base.GetReport();
+            }
+            string partner = (IsHost ? s.guest : s.host)?.LabelShort ?? "?";
+            return s.state == PodcastState.Recording
+                ? "Rimfluence_ReportRecording".Translate(partner)
+                : "Rimfluence_ReportGathering".Translate(partner);
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref sessionId, "rimfluenceSessionId", 0);
+            Scribe_Values.Look(ref seated, "rimfluenceSeated", false);
+        }
+    }
+}

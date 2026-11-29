@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <JobDef>
+    <defName>Rimfluence_Stream</defName>
+    <driverClass>Rimfluence.JobDriver_Stream</driverClass>
+    <reportString>streaming at TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>Rimfluence_PromoteHouse</defName>
+    <driverClass>Rimfluence.JobDriver_PromoteHouse</driverClass>
+    <reportString>promoting the house at TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>Rimfluence_EditContent</defName>
+    <driverClass>Rimfluence.JobDriver_EditContent</driverClass>
+    <reportString>editing content at TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <!--
+    Podcast jobs are not suspendable: suspending would end the job and cancel
+    the episode for both pawns.
+  -->
+  <JobDef>
+    <defName>Rimfluence_PodcastHost</defName>
+    <driverClass>Rimfluence.JobDriver_Podcast</driverClass>
+    <reportString>hosting a podcast at TargetA.</reportString>
+    <suspendable>false</suspendable>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <JobDef>
+    <defName>Rimfluence_PodcastGuest</defName>
+    <driverClass>Rimfluence.JobDriver_Podcast</driverClass>
+    <reportString>guesting on a podcast at TargetA.</reportString>
+    <suspendable>false</suspendable>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+</Defs>

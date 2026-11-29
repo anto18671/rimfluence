@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Rimfluence game assembly for RimWorld 1.7 (built and checked against 1.7.5021).
+    RimWorld 1.7 runs on Ludeon's own build of .NET 10, so mods target net10.0.
+    Output goes straight into the mod's 1.7/Assemblies folder, so the repo root
+    is a loadable mod folder.
+
+    Build (needs the .NET 10 SDK):
+      dotnet build Source/Rimfluence/Rimfluence.csproj -c Release
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Rimfluence</AssemblyName>
+    <RootNamespace>Rimfluence</RootNamespace>
+    <OutputPath>..\..\1.7\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reference-only RimWorld assemblies matching game build 1.7.5021. -->
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5021-unstable" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>

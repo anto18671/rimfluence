@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    All three stations are rotatable and use one interaction cell in front of
+    the building: interactionCellOffset (0,0,-1) is defined for the North
+    rotation and RimWorld rotates it with the building, so the work spot is
+    always on the "front" side shown by the texture for that rotation.
+    All three are 3x1. The odd width keeps the footprint and the interaction
+    cell centred in every rotation, and the square 3x3 drawSize means the
+    texture never stretches when the building turns sideways.
+  -->
+
+  <ThingDef Name="Rimfluence_StationBase" ParentName="BuildingBase" Abstract="True">
+    <thingClass>Building</thingClass>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.4</fillPercent>
+    <castEdgeShadows>true</castEdgeShadows>
+    <staticSunShadowHeight>0.2</staticSunShadowHeight>
+    <canOverlapZones>false</canOverlapZones>
+    <rotatable>true</rotatable>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <interactionCellIcon>DiningChair</interactionCellIcon>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsMisc</li>
+    </thingCategories>
+    <designationCategory>Rimfluence</designationCategory>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <noRightClickDraftAttack>true</noRightClickDraftAttack>
+    <constructEffect>ConstructMetal</constructEffect>
+    <placeWorkers>
+      <li>PlaceWorker_PreventInteractionSpotOverlap</li>
+    </placeWorkers>
+  </ThingDef>
+
+  <!-- House manager desk: "Promote the house" raises shared house popularity. -->
+  <ThingDef ParentName="Rimfluence_StationBase">
+    <defName>Rimfluence_ManagerDesk</defName>
+    <label>house manager desk</label>
+    <description>A tidy desk with a phone, a planner and a stack of sponsor deals. A manager working here promotes the house, raising its shared popularity. The more popular the house, the better every colonist's mood, including colonists who never stream.</description>
+    <size>(3,1)</size>
+    <graphicData>
+      <texPath>Things/Building/Rimfluence/ManagerDesk</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <WorkToBuild>1500</WorkToBuild>
+      <Mass>12</Mass>
+      <Flammability>1.0</Flammability>
+      <Beauty>1</Beauty>
+    </statBases>
+    <costList>
+      <Steel>40</Steel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <uiOrder>2010</uiOrder>
+  </ThingDef>
+
+  <!-- Editor desk: "Edit content" adds a temporary bonus to the house buff. -->
+  <ThingDef ParentName="Rimfluence_StationBase">
+    <defName>Rimfluence_EditorDesk</defName>
+    <label>editor desk</label>
+    <description>A desk with a colour-accurate monitor, a scrub wheel and good headphones. An editor working here polishes the house's content, adding a temporary bonus to the house's colony-wide mood buff. Better artists make a bigger bonus. The Rimfluence tab shows the editor's share of the buff and how long it lasts.</description>
+    <size>(3,1)</size>
+    <graphicData>
+      <texPath>Things/Building/Rimfluence/EditorDesk</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <WorkToBuild>1800</WorkToBuild>
+      <Mass>14</Mass>
+      <Flammability>1.0</Flammability>
+      <Beauty>1</Beauty>
+    </statBases>
+    <costList>
+      <Steel>50</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <uiOrder>2020</uiOrder>
+  </ThingDef>
+
+  <!-- Streamer computer: exactly three tiles (3x1). Streams and podcasts. -->
+  <ThingDef ParentName="Rimfluence_StationBase">
+    <defName>Rimfluence_StreamerComputer</defName>
+    <label>streamer computer</label>
+    <description>Three screens, a ring light and a studio microphone spread across three tiles. A pawn streams here to grow their personal audience and earn silver for the colony; bigger audiences pay more. Two pawns can also record a podcast here: the host sits at the computer and the guest sits beside them. Needs power.</description>
+    <size>(3,1)</size>
+    <graphicData>
+      <texPath>Things/Building/Rimfluence/StreamerComputer</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>200</MaxHitPoints>
+      <WorkToBuild>3000</WorkToBuild>
+      <Mass>25</Mass>
+      <Flammability>0.7</Flammability>
+      <Beauty>2</Beauty>
+    </statBases>
+    <costList>
+      <Steel>100</Steel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <shortCircuitInRain>true</shortCircuitInRain>
+        <basePowerConsumption>250</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable"/>
+      <li Class="Rimfluence.CompProperties_PodcastVenue"/>
+    </comps>
+    <uiOrder>2000</uiOrder>
+  </ThingDef>
+
+</Defs>

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- Milestone tiers -->
+  <Rimfluence_Tier0>Newcomer</Rimfluence_Tier0>
+  <Rimfluence_Tier1>Up-and-comer</Rimfluence_Tier1>
+  <Rimfluence_Tier2>Micro-influencer</Rimfluence_Tier2>
+  <Rimfluence_Tier3>Influencer</Rimfluence_Tier3>
+  <Rimfluence_Tier4>Rising star</Rimfluence_Tier4>
+  <Rimfluence_Tier5>Celebrity</Rimfluence_Tier5>
+  <Rimfluence_Tier6>Megastar</Rimfluence_Tier6>
+  <Rimfluence_Tier7>Rim icon</Rimfluence_Tier7>
+
+  <!-- Pawn inspect pane and market value explanation -->
+  <Rimfluence_InspectFollowers>Followers: {0} (milestone {1}/{2}, market value +{3} silver)</Rimfluence_InspectFollowers>
+  <Rimfluence_StatExplanation>Rimfluence milestone {0} ({1} followers): +{2}</Rimfluence_StatExplanation>
+
+  <!-- Messages -->
+  <Rimfluence_MilestoneReached>{0} reached Rimfluence milestone {1} ({2}, {3} followers). Market value bonus is now +{4} silver.</Rimfluence_MilestoneReached>
+  <Rimfluence_MilestoneReachedMulti>{0} crossed {5} milestones at once and reached Rimfluence milestone {1} ({2}, {3} followers). Market value bonus is now +{4} silver.</Rimfluence_MilestoneReachedMulti>
+  <Rimfluence_StreamFinished>{0} finished a stream: +{1} followers and {2} silver for the colony (paid on a starting audience of {3}).</Rimfluence_StreamFinished>
+  <Rimfluence_PromotionDone>{0} promoted the house: popularity +{1} (now {2}). House buff: {3} mood.</Rimfluence_PromotionDone>
+  <Rimfluence_EditDone>{0} edited content: {1} mood on the house buff for {2}. House buff now {3} mood.</Rimfluence_EditDone>
+  <Rimfluence_LeaderAppointed>{0} is now the leader of the Rimfluence house.</Rimfluence_LeaderAppointed>
+  <Rimfluence_LeaderRemoved>{0} is no longer the leader of the Rimfluence house.</Rimfluence_LeaderRemoved>
+  <Rimfluence_LeaderLost>{0} can no longer lead the Rimfluence house. Appoint a new leader in the Rimfluence tab.</Rimfluence_LeaderLost>
+  <Rimfluence_PodcastScheduled>{0} and {1} are heading to the streamer computer to record a podcast.</Rimfluence_PodcastScheduled>
+  <Rimfluence_PodcastFinished>Podcast episode recorded! {0} (host) gained {3} followers and {1} (guest) gained {4} followers. The colony earned {2} silver.</Rimfluence_PodcastFinished>
+  <Rimfluence_PodcastCancelled>Podcast cancelled: {0}.</Rimfluence_PodcastCancelled>
+
+  <!-- Reasons (lower case: shown after "Cannot ...:" or inside other sentences) -->
+  <Rimfluence_NoPower>no power</Rimfluence_NoPower>
+  <Rimfluence_ComputerBookedForPodcast>booked for a podcast</Rimfluence_ComputerBookedForPodcast>
+  <Rimfluence_StreamUnavailable>not available</Rimfluence_StreamUnavailable>
+  <Rimfluence_Forbidden>forbidden</Rimfluence_Forbidden>
+  <Rimfluence_StreamInUse>{0} is using it</Rimfluence_StreamInUse>
+  <Rimfluence_NoPath>no path</Rimfluence_NoPath>
+  <Rimfluence_ContentStillFresh>the content is still fresh ({0} left)</Rimfluence_ContentStillFresh>
+  <Rimfluence_PodcastNoVenue>build a streamer computer first</Rimfluence_PodcastNoVenue>
+  <Rimfluence_PodcastChoosePawns>choose a host and a guest</Rimfluence_PodcastChoosePawns>
+  <Rimfluence_PodcastSamePawn>the guest must be a different pawn from the host</Rimfluence_PodcastSamePawn>
+  <Rimfluence_PodcastAlreadyActive>an episode is already being recorded</Rimfluence_PodcastAlreadyActive>
+  <Rimfluence_PodcastCooldown>the house can record its next episode in {0}</Rimfluence_PodcastCooldown>
+  <Rimfluence_PodcastVenueInUse>{0} is using this computer</Rimfluence_PodcastVenueInUse>
+  <Rimfluence_PodcastNoGuestSeat>there is no free spot beside the computer's work spot for the guest</Rimfluence_PodcastNoGuestSeat>
+  <Rimfluence_PodcastCouldNotOrder>could not send both pawns to the computer</Rimfluence_PodcastCouldNotOrder>
+  <Rimfluence_PodcastCancelLeft>{0} left the recording</Rimfluence_PodcastCancelLeft>
+  <Rimfluence_PodcastCancelMissing>a participant or the computer is missing</Rimfluence_PodcastCancelMissing>
+  <Rimfluence_PodcastCancelVenue>the streamer computer is gone</Rimfluence_PodcastCancelVenue>
+  <Rimfluence_PodcastCancelTimeout>the host and guest did not both get into place in time</Rimfluence_PodcastCancelTimeout>
+  <Rimfluence_PawnUnavailable>{0} is not available</Rimfluence_PawnUnavailable>
+  <Rimfluence_PawnOtherMap>{0} is on another map</Rimfluence_PawnOtherMap>
+  <Rimfluence_PawnDowned>{0} is downed</Rimfluence_PawnDowned>
+  <Rimfluence_PawnMentalState>{0} is having a mental break</Rimfluence_PawnMentalState>
+  <Rimfluence_PawnDrafted>{0} is drafted</Rimfluence_PawnDrafted>
+  <Rimfluence_PawnCannotTalk>{0} cannot talk</Rimfluence_PawnCannotTalk>
+  <Rimfluence_PawnCannotReach>{0} cannot reach the computer</Rimfluence_PawnCannotReach>
+
+  <!-- Streaming: right-click order on a streamer computer -->
+  <Rimfluence_StreamAt>Stream at {0}</Rimfluence_StreamAt>
+  <Rimfluence_CannotStream>Cannot stream at {0}: {1}</Rimfluence_CannotStream>
+  <Rimfluence_AlreadyStreaming>{0} is already streaming here</Rimfluence_AlreadyStreaming>
+
+  <!-- Stream schedule view -->
+  <Rimfluence_ViewInfluencers>Influencers</Rimfluence_ViewInfluencers>
+  <Rimfluence_ViewSchedule>Stream schedule</Rimfluence_ViewSchedule>
+  <Rimfluence_ScheduleHelp>Click or drag across hours to set when each colonist streams (gold outline = their current hour). During stream hours a colonist streams back-to-back at the nearest free, powered streamer computer, overriding their normal schedule. They still eat when hungry and go to bed when very tired. With no free computer they carry on as usual.</Rimfluence_ScheduleHelp>
+  <Rimfluence_ScheduleHours>{0} h/day</Rimfluence_ScheduleHours>
+  <Rimfluence_ScheduleCopy>Copy</Rimfluence_ScheduleCopy>
+  <Rimfluence_SchedulePaste>Paste</Rimfluence_SchedulePaste>
+  <Rimfluence_ScheduleClear>Clear</Rimfluence_ScheduleClear>
+
+  <!-- Thought breakdown -->
+  <Rimfluence_ThoughtBreakdownPopularity>House popularity: {0} (popularity {1})</Rimfluence_ThoughtBreakdownPopularity>
+  <Rimfluence_ThoughtBreakdownEdit>Edited content: {0} (by {1}, {2} left)</Rimfluence_ThoughtBreakdownEdit>
+
+  <!-- Job reports -->
+  <Rimfluence_ReportRecording>recording a podcast with {0}.</Rimfluence_ReportRecording>
+  <Rimfluence_ReportGathering>waiting to record a podcast with {0}.</Rimfluence_ReportGathering>
+
+  <!-- Streamer computer gizmo and inspect string -->
+  <Rimfluence_RecordPodcastGizmo>Record podcast</Rimfluence_RecordPodcastGizmo>
+  <Rimfluence_RecordPodcastGizmoDesc>Choose a host and a guest to record a podcast episode at this computer.</Rimfluence_RecordPodcastGizmoDesc>
+  <Rimfluence_InspectRecording>Podcast: recording with {0} and {1} ({2})</Rimfluence_InspectRecording>
+  <Rimfluence_InspectGathering>Podcast: waiting for {0} and {1}</Rimfluence_InspectGathering>
+  <Rimfluence_InspectPodcastCooldown>Next podcast possible in {0}</Rimfluence_InspectPodcastCooldown>
+  <Rimfluence_InspectPodcastReady>Podcast: ready to record</Rimfluence_InspectPodcastReady>
+
+  <!-- Podcast dialog -->
+  <Rimfluence_PodcastDialogTitle>Record a podcast</Rimfluence_PodcastDialogTitle>
+  <Rimfluence_PodcastDialogIntro>The host sits at the streamer computer and the guest sits beside them. Recording takes {0} once both are in place. An episode pays the colony more silver than a solo stream, and each participant gains more followers than from a stream of their own. The house can record one episode every {1}.</Rimfluence_PodcastDialogIntro>
+  <Rimfluence_PodcastVenue>Computer</Rimfluence_PodcastVenue>
+  <Rimfluence_PodcastNoVenueShort>No streamer computer on this map</Rimfluence_PodcastNoVenueShort>
+  <Rimfluence_PodcastHost>Host</Rimfluence_PodcastHost>
+  <Rimfluence_PodcastGuest>Guest</Rimfluence_PodcastGuest>
+  <Rimfluence_PodcastSwap>Swap</Rimfluence_PodcastSwap>
+  <Rimfluence_PodcastChoose>Choose...</Rimfluence_PodcastChoose>
+  <Rimfluence_PodcastNoCandidates>No available colonists</Rimfluence_PodcastNoCandidates>
+  <Rimfluence_PodcastPreviewHeader>If they recorded now:</Rimfluence_PodcastPreviewHeader>
+  <Rimfluence_PodcastPreviewPawn>{0}: +{1} followers (a solo stream would give +{2})</Rimfluence_PodcastPreviewPawn>
+  <Rimfluence_PodcastPreviewSilver>Colony earns {0} silver (their solo streams would pay {1} and {2})</Rimfluence_PodcastPreviewSilver>
+  <Rimfluence_PodcastStart>Record episode</Rimfluence_PodcastStart>
+  <Rimfluence_PodcastNoMap>Open a map with a streamer computer first.</Rimfluence_PodcastNoMap>
+  <Rimfluence_FollowersShort>{0} followers</Rimfluence_FollowersShort>
+
+  <!-- Rimfluence tab: house panel -->
+  <Rimfluence_TabTitle>Rimfluence house</Rimfluence_TabTitle>
+  <Rimfluence_TabPopularity>Popularity: {0} (fades {1} per day without promotion)</Rimfluence_TabPopularity>
+  <Rimfluence_TabBuff>Colony buff: {0} mood for every colonist</Rimfluence_TabBuff>
+  <Rimfluence_TabBuffPopularity>from popularity: {0} (approaches {1} as popularity grows)</Rimfluence_TabBuffPopularity>
+  <Rimfluence_TabBuffEdit>from editing: {0} (edited by {1}, {2} left)</Rimfluence_TabBuffEdit>
+  <Rimfluence_TabBuffNoEdit>from editing: none. An edit at the editor desk adds a bonus for {0}.</Rimfluence_TabBuffNoEdit>
+  <Rimfluence_TabLastPromotion>Last promotion: +{0} popularity by {1}</Rimfluence_TabLastPromotion>
+  <Rimfluence_TabTotals>House totals: {0} silver earned, {1} streams, {2} podcasts, {3} promotions, {4} edits</Rimfluence_TabTotals>
+  <Rimfluence_TabLeader>Leader: {0}</Rimfluence_TabLeader>
+  <Rimfluence_TabNoLeader>none</Rimfluence_TabNoLeader>
+  <Rimfluence_TabAppointLeader>Appoint leader</Rimfluence_TabAppointLeader>
+  <Rimfluence_TabReplaceLeader>Replace leader</Rimfluence_TabReplaceLeader>
+  <Rimfluence_TabRemoveLeader>Remove leader</Rimfluence_TabRemoveLeader>
+  <Rimfluence_TabLeaderEffect>While a leader is appointed, every promotion gives {0} more popularity. This appointment is separate from Ideology roles.</Rimfluence_TabLeaderEffect>
+  <Rimfluence_TabRecordPodcast>Record podcast...</Rimfluence_TabRecordPodcast>
+  <Rimfluence_TabPodcastRecording>Podcast: recording {0} with {1} ({2})</Rimfluence_TabPodcastRecording>
+  <Rimfluence_TabPodcastGathering>Podcast: {0} and {1} heading to the computer</Rimfluence_TabPodcastGathering>
+  <Rimfluence_TabPodcastCooldown>Podcast: next episode in {0}</Rimfluence_TabPodcastCooldown>
+  <Rimfluence_TabPodcastReady>Podcast: ready to record</Rimfluence_TabPodcastReady>
+  <Rimfluence_TabLastEpisode>Last episode: {0} with {1}, paid {2} silver</Rimfluence_TabLastEpisode>
+  <Rimfluence_TabMilestoneTable>Milestone table</Rimfluence_TabMilestoneTable>
+  <Rimfluence_TabNoColonists>No colonists</Rimfluence_TabNoColonists>
+
+  <!-- Rimfluence tab: influencer table -->
+  <Rimfluence_ColInfluencer>Influencer</Rimfluence_ColInfluencer>
+  <Rimfluence_ColFollowers>Followers</Rimfluence_ColFollowers>
+  <Rimfluence_ColMilestone>Milestone</Rimfluence_ColMilestone>
+  <Rimfluence_ColValueBonus>Market value bonus</Rimfluence_ColValueBonus>
+  <Rimfluence_ColNextMilestone>Next milestone</Rimfluence_ColNextMilestone>
+  <Rimfluence_ColSilverEarned>Silver earned</Rimfluence_ColSilverEarned>
+  <Rimfluence_ColMarketValue>Market value</Rimfluence_ColMarketValue>
+  <Rimfluence_ColTotalBonus>Total market value bonus</Rimfluence_ColTotalBonus>
+  <Rimfluence_ColTier>Tier</Rimfluence_ColTier>
+  <Rimfluence_LeaderTag>(leader)</Rimfluence_LeaderTag>
+  <Rimfluence_NoMilestone>none yet (0/{0})</Rimfluence_NoMilestone>
+  <Rimfluence_MilestoneCell>{0}/{1} {2}</Rimfluence_MilestoneCell>
+  <Rimfluence_SilverAmount>{0} silver</Rimfluence_SilverAmount>
+  <Rimfluence_MaxMilestone>All milestones reached</Rimfluence_MaxMilestone>
+  <Rimfluence_MarketValueTip>This pawn's in-game market value, including +{0} silver from Rimfluence milestones.</Rimfluence_MarketValueTip>
+  <Rimfluence_TipPawn>{0}\n\nStreams: {1}\nPodcasts: {2}\nPromotions: {3}\nEdits: {4}\n\n{5}\n\nClick to select.</Rimfluence_TipPawn>
+  <Rimfluence_TipSchedule>Stream hours: {0} ({1} h/day).</Rimfluence_TipSchedule>
+  <Rimfluence_TipNoSchedule>No stream hours yet. Paint some in the Stream schedule view.</Rimfluence_TipNoSchedule>
+  <Rimfluence_TipStreamingNow>Streaming right now.</Rimfluence_TipStreamingNow>
+  <Rimfluence_TipScaling>Follower gain uses this pawn's own Beauty and Social:\n  Beauty {0}: x{1} (counts up to {2})\n  Social {3}: x{4} (no cap)\n\nNext stream right now: +{5} followers, {6} silver.</Rimfluence_TipScaling>
+  <Rimfluence_MilestoneWindowTitle>Rimfluence milestones</Rimfluence_MilestoneWindowTitle>
+
+</LanguageData>

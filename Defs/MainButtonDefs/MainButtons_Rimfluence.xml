@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <MainButtonDef>
+    <defName>Rimfluence</defName>
+    <label>rimfluence</label>
+    <description>Your influencer house: popularity, the colony-wide buff, the house leader, podcasts, and every influencer's followers, milestones and market value.</description>
+    <tabWindowClass>Rimfluence.MainTabWindow_Rimfluence</tabWindowClass>
+    <order>55</order>
+    <closesWorldView>true</closesWorldView>
+  </MainButtonDef>
+
+</Defs>
