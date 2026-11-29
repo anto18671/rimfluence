@@ -35,6 +35,8 @@
   <Rimfluence_Forbidden>forbidden</Rimfluence_Forbidden>
   <Rimfluence_StreamInUse>{0} is using it</Rimfluence_StreamInUse>
   <Rimfluence_NoPath>no path</Rimfluence_NoPath>
+  <Rimfluence_AssignedTo>assigned to {0}</Rimfluence_AssignedTo>
+  <Rimfluence_PodcastVenueAssigned>this computer is assigned to {0}, who must host or guest</Rimfluence_PodcastVenueAssigned>
   <Rimfluence_ContentStillFresh>the content is still fresh ({0} left)</Rimfluence_ContentStillFresh>
   <Rimfluence_PodcastNoVenue>build a streamer computer first</Rimfluence_PodcastNoVenue>
   <Rimfluence_PodcastChoosePawns>choose a host and a guest</Rimfluence_PodcastChoosePawns>
@@ -64,7 +66,7 @@
   <!-- Stream schedule view -->
   <Rimfluence_ViewInfluencers>Influencers</Rimfluence_ViewInfluencers>
   <Rimfluence_ViewSchedule>Stream schedule</Rimfluence_ViewSchedule>
-  <Rimfluence_ScheduleHelp>Click or drag across hours to set when each colonist streams (gold outline = their current hour). During stream hours a colonist streams back-to-back at the nearest free, powered streamer computer, overriding their normal schedule. They still eat when hungry and go to bed when very tired. With no free computer they carry on as usual.</Rimfluence_ScheduleHelp>
+  <Rimfluence_ScheduleHelp>Click or drag across hours to set when each colonist streams (gold outline = their current hour). During stream hours a colonist streams back-to-back, overriding their normal schedule. They use their own computer if one is assigned to them (Set owner on the computer), otherwise the nearest free, powered unassigned one. They still eat when hungry and go to bed when very tired. With no free computer they carry on as usual.</Rimfluence_ScheduleHelp>
   <Rimfluence_ScheduleHours>{0} h/day</Rimfluence_ScheduleHours>
   <Rimfluence_ScheduleCopy>Copy</Rimfluence_ScheduleCopy>
   <Rimfluence_SchedulePaste>Paste</Rimfluence_SchedulePaste>
@@ -78,7 +80,8 @@
   <Rimfluence_ReportRecording>recording a podcast with {0}.</Rimfluence_ReportRecording>
   <Rimfluence_ReportGathering>waiting to record a podcast with {0}.</Rimfluence_ReportGathering>
 
-  <!-- Streamer computer gizmo and inspect string -->
+  <!-- Streamer computer gizmos and inspect string -->
+  <Rimfluence_AssignComputerDesc>Assign this streamer computer to one colonist. They stream here during their stream hours, and nobody else can stream at it. Each colonist can own one computer; colonists without their own use unassigned computers. Podcasts here need the owner as host or guest.</Rimfluence_AssignComputerDesc>
   <Rimfluence_RecordPodcastGizmo>Record podcast</Rimfluence_RecordPodcastGizmo>
   <Rimfluence_RecordPodcastGizmoDesc>Choose a host and a guest to record a podcast episode at this computer.</Rimfluence_RecordPodcastGizmoDesc>
   <Rimfluence_InspectRecording>Podcast: recording with {0} and {1} ({2})</Rimfluence_InspectRecording>
@@ -147,6 +150,8 @@
   <Rimfluence_TipSchedule>Stream hours: {0} ({1} h/day).</Rimfluence_TipSchedule>
   <Rimfluence_TipNoSchedule>No stream hours yet. Paint some in the Stream schedule view.</Rimfluence_TipNoSchedule>
   <Rimfluence_TipStreamingNow>Streaming right now.</Rimfluence_TipStreamingNow>
+  <Rimfluence_TipOwnComputer>Streams at their own computer (at {0}, {1}).</Rimfluence_TipOwnComputer>
+  <Rimfluence_TipSharedComputer>No computer of their own: uses any unassigned streamer computer.</Rimfluence_TipSharedComputer>
   <Rimfluence_TipScaling>Follower gain uses this pawn's own Beauty and Social:\n  Beauty {0}: x{1} (counts up to {2})\n  Social {3}: x{4} (no cap)\n\nNext stream right now: +{5} followers, {6} silver.</Rimfluence_TipScaling>
   <Rimfluence_MilestoneWindowTitle>Rimfluence milestones</Rimfluence_MilestoneWindowTitle>
 

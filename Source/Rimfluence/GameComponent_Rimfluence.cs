@@ -249,6 +249,12 @@ namespace Rimfluence
             {
                 return "Rimfluence_NoPower".Translate();
             }
+            // An assigned computer hosts podcasts only with its owner taking part.
+            Pawn owner = StreamerComputerOwnership.OwnerOf(venue);
+            if (owner != null && owner != host && owner != guest)
+            {
+                return "Rimfluence_PodcastVenueAssigned".Translate(owner.LabelShort);
+            }
             if (!InfluencerUtility.TryFindGuestCell(venue, out IntVec3 guestCell))
             {
                 return "Rimfluence_PodcastNoGuestSeat".Translate();
@@ -534,6 +540,7 @@ namespace Rimfluence
             {
                 popularity = Formulas.PopularityAfterDecay(popularity, Tuning.PopularityDecayIntervalTicks);
                 ValidateLeader();
+                StreamerComputerOwnership.RemoveInvalidOwners();
             }
         }
 

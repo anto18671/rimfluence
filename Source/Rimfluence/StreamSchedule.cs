@@ -6,10 +6,11 @@ namespace Rimfluence
 {
     /// Patched into the colonist need/work priority sorter (MainColonistBehaviorCore,
     /// see Patches/ThinkTree_Rimfluence.xml). During one of the pawn's stream
-    /// hours it outranks vanilla scheduled work, so the pawn streams back-to-back
-    /// at the nearest free computer. Hungry pawns still eat first (9.5) and very
-    /// tired pawns go to bed. If no computer is free, the pawn falls back to its
-    /// normal behaviour for that moment.
+    /// hours it outranks vanilla scheduled work, so the pawn streams back-to-back.
+    /// A pawn who owns a computer on this map streams only there; everyone else
+    /// uses the nearest free unassigned computer. Hungry pawns still eat first
+    /// (9.5) and very tired pawns go to bed. If no computer is usable, the pawn
+    /// falls back to its normal behaviour for that moment.
     public class JobGiver_StreamOnSchedule : ThinkNode_JobGiver
     {
         public override float GetPriority(Pawn pawn)
@@ -34,13 +35,18 @@ namespace Rimfluence
             {
                 return null;
             }
+            Thing owned = StreamerComputerOwnership.OwnedComputer(pawn, pawn.Map);
+            if (owned != null)
+            {
+                return InfluencerUtility.StreamProblem(pawn, owned, forced: false) == null ? InfluencerUtility.MakeStreamJob(owned) : null;
+            }
             Thing computer = GenClosest.ClosestThingReachable(
                 pawn.Position,
                 pawn.Map,
                 ThingRequest.ForDef(RimfluenceDefOf.Rimfluence_StreamerComputer),
                 PathEndMode.InteractionCell,
                 TraverseParms.For(pawn),
-                validator: t => InfluencerUtility.StreamProblem(pawn, t, forced: false) == null);
+                validator: t => StreamerComputerOwnership.OwnerOf(t) == null && InfluencerUtility.StreamProblem(pawn, t, forced: false) == null);
             return computer == null ? null : InfluencerUtility.MakeStreamJob(computer);
         }
     }

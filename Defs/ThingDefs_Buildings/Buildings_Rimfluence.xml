@@ -119,8 +119,13 @@
         <basePowerConsumption>250</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable"/>
+      <li Class="CompProperties_AssignableToPawn">
+        <compClass>Rimfluence.CompAssignableToPawn_StreamerComputer</compClass>
+        <maxAssignedPawnsCount>1</maxAssignedPawnsCount>
+      </li>
       <li Class="Rimfluence.CompProperties_PodcastVenue"/>
     </comps>
+    <drawGUIOverlay>true</drawGUIOverlay> <!-- shows the owner's name under the computer -->
     <uiOrder>2000</uiOrder>
   </ThingDef>
 

@@ -304,6 +304,39 @@ namespace Rimfluence
                 Check("During a stream hour " + tester.LabelShort + " is given a stream job, with no cooldown",
                     job != null && job.def == RimfluenceDefOf.Rimfluence_Stream,
                     job == null ? "no job (" + (InfluencerUtility.StreamProblem(tester, computer, false) ?? "no reachable computer") + ")" : job.def.defName);
+
+                // Ownership. ForceAdd/ForceRemove only touch the temporary test
+                // computer, so nobody's real assignment changes.
+                CompAssignableToPawn_StreamerComputer ownership = computer.TryGetComp<CompAssignableToPawn_StreamerComputer>();
+                Pawn other = map.mapPawns.FreeColonistsSpawned.FirstOrDefault(p => p != tester);
+                if (ownership == null)
+                {
+                    Check("Streamer computer can be assigned to a colonist", false, "no CompAssignableToPawn_StreamerComputer");
+                }
+                else
+                {
+                    if (other != null)
+                    {
+                        ownership.ForceAddPawn(other);
+                        string problem = InfluencerUtility.StreamProblem(tester, computer, forced: true);
+                        Job scheduled = giver.TryIssueJobPackage(tester, default(JobIssueParams)).Job;
+                        Check("A computer assigned to " + other.LabelShort + " refuses " + tester.LabelShort + " (ordered and scheduled)",
+                            problem != null && scheduled?.targetA.Thing != computer, problem ?? "no refusal");
+                        ownership.ForceRemovePawn(other);
+                    }
+                    if (StreamerComputerOwnership.OwnedComputer(tester, null) == null)
+                    {
+                        ownership.ForceAddPawn(tester);
+                        Job own = giver.TryIssueJobPackage(tester, default(JobIssueParams)).Job;
+                        Check(tester.LabelShort + "'s schedule uses their own assigned computer",
+                            own != null && own.targetA.Thing == computer, own == null ? "no job" : "picked " + own.targetA.Thing?.LabelShort);
+                        ownership.ForceRemovePawn(tester);
+                    }
+                    else
+                    {
+                        Note(tester.LabelShort + " already owns a computer: own-computer check skipped.");
+                    }
+                }
             }
             finally
             {

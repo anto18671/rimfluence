@@ -405,6 +405,7 @@ namespace Rimfluence
             {
                 CameraJumper.TryJumpAndSelect(pawn);
             }
+            TooltipHandler.TipRegion(nameRect, ComputerTip(pawn));
             Text.Anchor = TextAnchor.UpperLeft;
 
             int localHour = GenLocalDate.HourOfDay(pawn);
@@ -473,6 +474,7 @@ namespace Rimfluence
             string streamState = comp.streamHourMask == 0
                 ? (string)"Rimfluence_TipNoSchedule".Translate()
                 : (string)"Rimfluence_TipSchedule".Translate(InfluencerUtility.ScheduleSummary(comp), comp.StreamHoursPerDay.ToString());
+            streamState += "\n" + ComputerTip(pawn);
             if (pawn.CurJobDef == RimfluenceDefOf.Rimfluence_Stream)
             {
                 streamState += "\n" + "Rimfluence_TipStreamingNow".Translate();
@@ -484,6 +486,14 @@ namespace Rimfluence
                 comp.promotionsCompleted.ToString(),
                 comp.editsCompleted.ToString(),
                 streamState);
+        }
+
+        private static string ComputerTip(Pawn pawn)
+        {
+            Thing owned = StreamerComputerOwnership.OwnedComputer(pawn, null);
+            return owned != null
+                ? (string)"Rimfluence_TipOwnComputer".Translate(owned.Position.x.ToString(), owned.Position.z.ToString())
+                : (string)"Rimfluence_TipSharedComputer".Translate();
         }
 
         private static string ScalingTooltip(Pawn pawn)

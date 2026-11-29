@@ -141,6 +141,11 @@ namespace Rimfluence
             {
                 return "Rimfluence_Forbidden".Translate();
             }
+            Pawn owner = StreamerComputerOwnership.OwnerOf(computer);
+            if (owner != null && owner != pawn)
+            {
+                return "Rimfluence_AssignedTo".Translate(owner.LabelShort);
+            }
             if (!IsPowered(computer))
             {
                 return "Rimfluence_NoPower".Translate();
