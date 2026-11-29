@@ -103,10 +103,6 @@ namespace Rimfluence
             comp.silverEarned += silver;
             SpawnSilver(silver, computer.InteractionCell, computer.Map);
             GameComponent_Rimfluence.Instance?.Notify_StreamCompleted(silver);
-
-            Messages.Message(
-                "Rimfluence_StreamFinished".Translate(pawn.LabelShort, FormatCount(gain), silver.ToString(), FormatCount(followersAtStart)),
-                new LookTargets(pawn), MessageTypeDefOf.TaskCompletion);
         }
 
         public static void SpawnSilver(int amount, IntVec3 near, Map map)

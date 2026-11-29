@@ -472,9 +472,6 @@ namespace Rimfluence
             {
                 comp.editsCompleted++;
             }
-            Messages.Message(
-                "Rimfluence_EditDone".Translate(editor.LabelShort, InfluencerUtility.FormatMood(mood), Tuning.EditBonusDurationTicks.ToStringTicksToPeriod(), InfluencerUtility.FormatMood(TotalMood)),
-                new LookTargets(editor), MessageTypeDefOf.PositiveEvent);
             return mood;
         }
 

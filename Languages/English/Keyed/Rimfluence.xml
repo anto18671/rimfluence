@@ -18,8 +18,6 @@
   <!-- Messages -->
   <Rimfluence_MilestoneReached>{0} reached Rimfluence milestone {1} ({2}, {3} followers). Market value bonus is now +{4} silver.</Rimfluence_MilestoneReached>
   <Rimfluence_MilestoneReachedMulti>{0} crossed {5} milestones at once and reached Rimfluence milestone {1} ({2}, {3} followers). Market value bonus is now +{4} silver.</Rimfluence_MilestoneReachedMulti>
-  <Rimfluence_StreamFinished>{0} finished a stream: +{1} followers and {2} silver for the colony (paid on a starting audience of {3}).</Rimfluence_StreamFinished>
-  <Rimfluence_EditDone>{0} edited content: {1} mood on the house buff for {2}. House buff now {3} mood.</Rimfluence_EditDone>
   <Rimfluence_LeaderAppointed>{0} is now the leader of the Rimfluence house.</Rimfluence_LeaderAppointed>
   <Rimfluence_LeaderRemoved>{0} is no longer the leader of the Rimfluence house.</Rimfluence_LeaderRemoved>
   <Rimfluence_LeaderLost>{0} can no longer lead the Rimfluence house. Appoint a new leader in the Rimfluence tab.</Rimfluence_LeaderLost>

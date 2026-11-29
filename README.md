@@ -280,13 +280,13 @@ You can also check these by hand:
 
 1. **Leadership:** appoint a leader, save, and reload. The tab shows the same leader. Replace the leader, save, reload, and the replacement stays.
 2. **Progression and schedule:** write down one pawn's followers, milestone, bonus, silver earned, Stream and Edit hours, plus the house totals. Save and reload; every value is the same, and the Schedule view shows the same hours. Popularity only changes through decay while time passes.
-3. **Stream mid-way:** start a stream and save at about half progress. Reload: the bar continues from the same point. On completion there is one message and one silver stack, and *streams* goes up by 1. Reloading that save again and letting the stream finish also pays once.
+3. **Stream mid-way:** start a stream and save at about half progress. Reload: the bar continues from the same point. On completion there is one silver payout, and *streams* goes up by 1. Reloading that save again and letting the stream finish also pays once.
 4. **Tickets:** with a few tickets in the inbox (one pinned), save and reload. The same tickets, deadlines and pin are there. Save while the leader is halfway through a ticket: after reloading they finish the same ticket, and it pays once.
 5. **Podcast mid-way:** start an episode and save once recording is around 50%. Reload: recording resumes at the same progress and pays once when done.
 6. **Completed session pays exactly once:**
    - Run *Finish podcast recording in 1 second*, wait for the "*Podcast episode recorded!*" message, and save right away.
    - Reload. You should get no second message, the silver on the map should not change, and the house totals and the pawns' podcast counts should be the same as before.
-   - Do the same with a stream, and with a ticket: save right after the completion message, then reload.
+   - Repeat with a stream by saving as soon as it pays out, and with a ticket by saving right after its completion message. Reload each save and verify that neither pays again.
 
 ## Design notes
 
