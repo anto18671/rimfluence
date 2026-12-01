@@ -4,8 +4,8 @@
     Rimfluence game assembly, built from the same source for two RimWorld versions:
       net10.0 -> 1.7/Assemblies   RimWorld 1.7 runs on Ludeon's own build of .NET 10 (checked against 1.7.5021)
       net472  -> 1.6/Assemblies   RimWorld 1.6 runs on Unity's Mono (compiled against 1.6.4871)
-    Output goes straight into the mod's version folders, so the repo root is a
-    loadable mod folder.
+    Output goes into the repo's version folders. tools/deploy.py then copies the
+    game files (never the repo itself) into RimWorld's Mods folder.
 
     Build both (needs the .NET 10 SDK, also for the net472 build: restore
     evaluates every target framework):

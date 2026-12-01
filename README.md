@@ -37,18 +37,26 @@ New Work tab column: **manage** (Social work), between Art and Crafting. Only th
 
 ## Installing and building
 
-1. Make the repo folder visible to RimWorld as a mod. You can link it into the game's `Mods` folder from a normal (non-admin) command prompt:
-   ```
-   mklink /J "<RimWorld>\Mods\Rimfluence" "<path to this repo>"
-   ```
-   You can also copy the folder there instead.
-2. Enable **Rimfluence** in the mod list.
+All work happens in this repo. The game's `Mods\rimfluence` folder is only an output: `tools/deploy.py` fills it with the game files and nothing else.
 
-Both assemblies are already built, and `LoadFolders.xml` makes RimWorld load the one for its version. The one project builds both: `net10.0` into `1.7/Assemblies` and `net472` into `1.6/Assemblies`. You need the .NET 10 SDK, even for the 1.6 assembly, because restore checks every target framework:
+> **Never copy, link or junction the repo itself into `Mods`, and never edit, build or run tools inside the `Mods` folder.** RimWorld's Workshop uploader sends everything in the mod folder and ignores `.gitignore`. A copy of the repo would upload `.git`, the source, and `.exe` files from the BalanceCheck build. Steam removed the Workshop item once after an upload like that.
 
-```
-dotnet build Source/Rimfluence/Rimfluence.csproj -c Release
-```
+1. Build (both assemblies are already built and committed, so only after changing C#). The one project builds both: `net10.0` into `1.7/Assemblies` and `net472` into `1.6/Assemblies`. You need the .NET 10 SDK, even for the 1.6 assembly, because restore checks every target framework:
+   ```
+   dotnet build Source/Rimfluence/Rimfluence.csproj -c Release
+   ```
+2. With RimWorld closed, copy the game files into the `Mods` folder (the path is `MOD_DIR` at the top of the script):
+   ```
+   python tools/deploy.py
+   ```
+   It clears that folder, copies `About/`, `1.6/`, `1.7/`, `Defs/`, `Languages/`, `Patches/`, `Textures/`, `LoadFolders.xml` and `LICENSE`, and leaves the `Assets.zip*` files that RimWorld 1.7 generates there. It stops without changing anything if the repo has a file type the game doesn't use, a DLL other than the two `Rimfluence.dll`s, or no `About/PublishedFileId.txt`.
+3. Enable **Rimfluence** in the mod list. `LoadFolders.xml` makes RimWorld load the assembly for its version.
+
+### Publishing to the Workshop
+
+1. Build if you changed C#, run the checks below, then run `python tools/deploy.py`.
+2. In RimWorld, upload from the mod list. `About/PublishedFileId.txt` (committed, item `3848324068`) makes the upload update the existing item instead of creating a new one.
+3. If the page text changed, paste `Steam/WorkshopDescription.bbcode` into the item's description on Steam.
 
 Checks you can run without the game:
 
@@ -312,7 +320,7 @@ You can also check these by hand:
 ## Repository layout
 
 ```
-About/                  About.xml, Preview.png
+About/                  About.xml, Preview.png, PublishedFileId.txt (Workshop item id)
 LoadFolders.xml         loads / plus 1.6/ or 1.7/, matching the game version
 1.6/Assemblies/         Rimfluence.dll for RimWorld 1.6 (built, net472)
 1.7/Assemblies/         Rimfluence.dll for RimWorld 1.7 (built, net10.0)
@@ -323,5 +331,5 @@ Textures/               building textures (4 rotations each), podcast and ticket
 Source/Rimfluence/      mod source; Tuning.cs holds every balance value
 Source/BalanceCheck/    offline rule checks and table printer
 Steam/                  Workshop page description (BBCode, pasted into Steam by hand)
-tools/                  texture generator, translation key checker
+tools/                  deploy script (game files only, into RimWorld's Mods folder), texture generator, translation key checker
 ```
