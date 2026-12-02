@@ -272,14 +272,15 @@ namespace Rimfluence
             }
         }
 
-        /// Player rejects a ticket. Dismissing a PR crisis counts as ignoring it.
+        /// Player rejects a ticket. Dismissing a threat (PR crisis, troll
+        /// campaign) counts as ignoring it.
         public void Dismiss(HouseTicket ticket)
         {
             if (ticket == null || !tickets.Contains(ticket))
             {
                 return;
             }
-            if (ticket.kind == TicketKind.Crisis)
+            if (ticket.IsThreat)
             {
                 Expire(ticket);
                 return;
@@ -289,12 +290,13 @@ namespace Rimfluence
         }
 
         /// Puts a new ticket in the inbox, without any message. Null if a collab
-        /// has nobody to be about.
+        /// or troll campaign has nobody to be about.
         private HouseTicket CreateTicket(TicketKind kind, Pawn subject)
         {
-            if (kind == TicketKind.Collab && subject == null)
+            bool needsSubject = Formulas.TicketNeedsSubject(kind);
+            if (needsSubject && subject == null)
             {
-                subject = PickCollabSubject();
+                subject = kind == TicketKind.Troll ? PickTrollTarget() : PickCollabSubject();
                 if (subject == null)
                 {
                     return null;
@@ -306,7 +308,7 @@ namespace Rimfluence
                 kind = kind,
                 createdTick = Now,
                 expiresTick = Now + Formulas.SpecFor(kind).deadlineTicks,
-                subject = kind == TicketKind.Collab ? subject : null,
+                subject = needsSubject ? subject : null,
             };
             tickets.Add(ticket);
             return ticket;
@@ -319,15 +321,22 @@ namespace Rimfluence
             {
                 return null;
             }
-            if (kind == TicketKind.Crisis)
+            string due = ticket.TicksLeft.ToStringTicksToPeriod();
+            switch (kind)
             {
-                Messages.Message(
-                    "Rimfluence_TicketCrisisArrived".Translate(ticket.TicksLeft.ToStringTicksToPeriod(), InfluencerUtility.FormatCount(Formulas.CrisisPenalty(popularity))),
-                    MessageTypeDefOf.NegativeEvent);
-            }
-            else
-            {
-                Messages.Message("Rimfluence_TicketArrived".Translate(ticket.Label, ticket.TicksLeft.ToStringTicksToPeriod()), MessageTypeDefOf.SilentInput, historical: false);
+                case TicketKind.Crisis:
+                    Messages.Message(
+                        "Rimfluence_TicketCrisisArrived".Translate(due, InfluencerUtility.FormatCount(Formulas.CrisisPenalty(popularity))),
+                        MessageTypeDefOf.NegativeEvent);
+                    break;
+                case TicketKind.Troll:
+                    Messages.Message(
+                        "Rimfluence_TicketTrollArrived".Translate(ticket.subject.LabelShort, due, InfluencerUtility.FormatCount(ticket.TrollPenaltyNow)),
+                        new LookTargets(ticket.subject), MessageTypeDefOf.NegativeEvent);
+                    break;
+                default:
+                    Messages.Message("Rimfluence_TicketArrived".Translate(ticket.Label, due), MessageTypeDefOf.SilentInput, historical: false);
+                    break;
             }
             return ticket;
         }
@@ -341,6 +350,18 @@ namespace Rimfluence
                 return null;
             }
             return colonists.RandomElementByWeight(p => 25f + (float)Math.Sqrt(Math.Max(0.0, p.Influencer()?.followers ?? 0.0)));
+        }
+
+        /// Trolls only go after colonists who have an audience to lose, more
+        /// often the bigger ones. Null when nobody has followers yet.
+        private static Pawn PickTrollTarget()
+        {
+            List<Pawn> targets = InfluencerUtility.AllColonists().FindAll(p => (p.Influencer()?.followers ?? 0.0) >= 1.0);
+            if (targets.Count == 0)
+            {
+                return null;
+            }
+            return targets.RandomElementByWeight(p => (float)Math.Sqrt(p.Influencer().followers));
         }
 
         private void TryReceiveTicket()
@@ -386,6 +407,14 @@ namespace Rimfluence
                 Messages.Message("Rimfluence_TicketCrisisIgnored".Translate(InfluencerUtility.FormatCount(loss), InfluencerUtility.FormatMood(TotalMood)), MessageTypeDefOf.NegativeEvent);
                 return;
             }
+            if (ticket.kind == TicketKind.Troll && !ticket.SubjectGone)
+            {
+                Pawn target = ticket.subject;
+                string lost = InfluencerUtility.FormatCount(InfluencerUtility.RemoveFollowers(target, ticket.TrollPenaltyNow));
+                AddLog("Rimfluence_TicketLogTrollIgnored".Translate(target.LabelShort, lost), good: false);
+                Messages.Message("Rimfluence_TicketTrollIgnored".Translate(target.LabelShort, lost), new LookTargets(target), MessageTypeDefOf.NegativeEvent);
+                return;
+            }
             AddLog("Rimfluence_TicketLogExpired".Translate(ticket.Label), good: false);
             Messages.Message("Rimfluence_TicketExpired".Translate(ticket.Label), MessageTypeDefOf.SilentInput, historical: false);
         }
@@ -420,15 +449,15 @@ namespace Rimfluence
                 case TicketKind.Sponsorship:
                 {
                     int silver = Formulas.SponsorshipSilver(popularity, social);
-                    totalSilverEarned += silver;
-                    CompInfluencer handlerComp = handler.Influencer();
-                    if (handlerComp != null)
-                    {
-                        handlerComp.silverEarned += silver;
-                    }
-                    IntVec3 spot = desk != null && desk.Spawned ? desk.InteractionCell : handler.Position;
-                    InfluencerUtility.SpawnSilver(silver, spot, desk?.MapHeld ?? handler.MapHeld);
-                    result = "Rimfluence_RewardSponsorship".Translate(silver.ToString(), gainText);
+                    PayTicketSilver(silver, handler, desk);
+                    result = "Rimfluence_RewardSilver".Translate(silver.ToString(), gainText);
+                    break;
+                }
+                case TicketKind.Merch:
+                {
+                    int silver = Formulas.MerchSilver(InfluencerUtility.CombinedFollowers(), social);
+                    PayTicketSilver(silver, handler, desk);
+                    result = "Rimfluence_RewardSilver".Translate(silver.ToString(), gainText);
                     break;
                 }
                 case TicketKind.Collab:
@@ -442,6 +471,23 @@ namespace Rimfluence
                     result = "Rimfluence_RewardCollab".Translate(InfluencerUtility.FormatCount(followers), subject?.LabelShort ?? "?", gainText);
                     break;
                 }
+                case TicketKind.Shoutout:
+                {
+                    // Every gain is worked out before any is added, so the
+                    // order of colonists never changes anyone's share.
+                    List<Pawn> colonists = InfluencerUtility.AllColonists();
+                    List<double> gains = colonists.Select(p => InfluencerUtility.ShoutoutGainPreview(p)).ToList();
+                    for (int i = 0; i < colonists.Count; i++)
+                    {
+                        InfluencerUtility.AddFollowers(colonists[i], gains[i]);
+                    }
+                    result = "Rimfluence_RewardShoutout".Translate(InfluencerUtility.FormatCount(gains.Sum()), colonists.Count.ToString(), gainText);
+                    break;
+                }
+                case TicketKind.MediaTraining:
+                    handler.skills?.Learn(SkillDefOf.Social, Tuning.MediaTrainingSocialXp);
+                    result = "Rimfluence_RewardMediaTraining".Translate(InfluencerUtility.FormatCount(Tuning.MediaTrainingSocialXp), handler.LabelShort, gainText);
+                    break;
                 default:
                     result = "Rimfluence_RewardPopularity".Translate(gainText);
                     break;
@@ -457,6 +503,20 @@ namespace Rimfluence
             Messages.Message(
                 "Rimfluence_TicketDone".Translate(handler.LabelShort, ticket.Label, result, InfluencerUtility.FormatMood(TotalMood)),
                 new LookTargets(handler), MessageTypeDefOf.PositiveEvent, historical: false);
+        }
+
+        /// Silver from a ticket goes on the floor at the desk's chair spot and
+        /// counts as earned by the leader who handled it.
+        private void PayTicketSilver(int silver, Pawn handler, Thing desk)
+        {
+            totalSilverEarned += silver;
+            CompInfluencer handlerComp = handler.Influencer();
+            if (handlerComp != null)
+            {
+                handlerComp.silverEarned += silver;
+            }
+            IntVec3 spot = desk != null && desk.Spawned ? desk.InteractionCell : handler.Position;
+            InfluencerUtility.SpawnSilver(silver, spot, desk?.MapHeld ?? handler.MapHeld);
         }
 
         /// Called exactly once per completed "Edit content" job.

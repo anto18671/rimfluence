@@ -131,6 +131,45 @@ namespace Rimfluence
             return Tuning.CollabStreamShare * StreamFollowerGain(beauty, socialLevel, followers);
         }
 
+        /// Shout-out swap reward for ONE colonist: their own stream gain times
+        /// the shout-out share. Every colonist gets this at once.
+        public static double ShoutoutFollowerGain(double beauty, double socialLevel, double followers)
+        {
+            return Tuning.ShoutoutStreamShare * StreamFollowerGain(beauty, socialLevel, followers);
+        }
+
+        /// (20 + 0.1 * sqrt(colonists' combined followers)) * leader factor, rounded.
+        public static int MerchSilver(double combinedFollowers, double leaderSocialLevel)
+        {
+            double silver = (Tuning.MerchBaseSilver + Tuning.MerchSilverPerSqrtFollower * Math.Sqrt(Math.Max(0.0, combinedFollowers)))
+                          * LeaderFactor(leaderSocialLevel);
+            return (int)Math.Round(silver, MidpointRounding.AwayFromZero);
+        }
+
+        /// Followers the target of an unhandled troll campaign loses.
+        public static double TrollPenalty(double followers)
+        {
+            return Math.Max(0.0, followers) * Tuning.TrollPenaltyFraction;
+        }
+
+        /// Tickets about one named colonist (stored as the ticket's subject).
+        public static bool TicketNeedsSubject(TicketKind kind)
+        {
+            return kind == TicketKind.Collab || kind == TicketKind.Troll;
+        }
+
+        /// Tickets that only make sense while the colony has colonists.
+        public static bool TicketNeedsInfluencers(TicketKind kind)
+        {
+            return TicketNeedsSubject(kind) || kind == TicketKind.Shoutout;
+        }
+
+        /// Threats: letting them expire, or dismissing them, has a cost.
+        public static bool TicketIsThreat(TicketKind kind)
+        {
+            return kind == TicketKind.Crisis || kind == TicketKind.Troll;
+        }
+
         /// Total weight of the ticket kinds that can arrive at this popularity.
         public static int TicketWeightAt(double popularity, bool hasInfluencers)
         {
@@ -147,7 +186,7 @@ namespace Rimfluence
 
         public static bool TicketCanArrive(TicketKind kind, double popularity, bool hasInfluencers)
         {
-            if (kind == TicketKind.Collab && !hasInfluencers)
+            if (TicketNeedsInfluencers(kind) && !hasInfluencers)
             {
                 return false;
             }

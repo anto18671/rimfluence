@@ -35,18 +35,33 @@
   <Rimfluence_TicketSponsorship>Sponsorship offer</Rimfluence_TicketSponsorship>
   <Rimfluence_TicketCollab>Collab request for {0}</Rimfluence_TicketCollab>
   <Rimfluence_TicketCrisis>PR crisis</Rimfluence_TicketCrisis>
+  <Rimfluence_TicketShoutout>Shout-out swap</Rimfluence_TicketShoutout>
+  <Rimfluence_TicketMerch>Merch drop</Rimfluence_TicketMerch>
+  <Rimfluence_TicketTroll>Troll campaign against {0}</Rimfluence_TicketTroll>
+  <Rimfluence_TicketAward>Award nomination</Rimfluence_TicketAward>
+  <Rimfluence_TicketMediaTraining>Media training</Rimfluence_TicketMediaTraining>
   <Rimfluence_TicketFanMailDesc>A sack of letters and messages from fans. Quick to answer, and fans love a reply.</Rimfluence_TicketFanMailDesc>
   <Rimfluence_TicketInterviewDesc>A news outlet wants to talk about the house. Takes a while, but it is the best publicity there is.</Rimfluence_TicketInterviewDesc>
   <Rimfluence_TicketSponsorshipDesc>A brand wants a shout-out. Pays silver, more when the house is popular, and expires quickly.</Rimfluence_TicketSponsorshipDesc>
   <Rimfluence_TicketCollabDesc>Another creator wants to feature {0}. Handling it gives {0} as many followers as one of their streams.</Rimfluence_TicketCollabDesc>
   <Rimfluence_TicketCrisisDesc>A clip went viral for the wrong reasons. Handle it before it expires, or the house loses {0} of its popularity. Dismissing it counts as ignoring it.</Rimfluence_TicketCrisisDesc>
+  <Rimfluence_TicketShoutoutDesc>A group of creators wants to trade shout-outs with the house. Every colonist gains {0} of a stream's worth of followers.</Rimfluence_TicketShoutoutDesc>
+  <Rimfluence_TicketMerchDesc>A print shop wants to sell house merch. Pays silver based on how many followers all the colonists have together, and expires quickly.</Rimfluence_TicketMerchDesc>
+  <Rimfluence_TicketTrollDesc>Trolls are flooding {0}'s comments. Handle it before it expires, or {0} loses {1} of their followers. Dismissing it counts as ignoring it.</Rimfluence_TicketTrollDesc>
+  <Rimfluence_TicketAwardDesc>The house is up for a creator award. The campaign takes a long time, but the publicity is huge. Only popular houses get nominated.</Rimfluence_TicketAwardDesc>
+  <Rimfluence_TicketMediaTrainingDesc>A media coach offers the house leader a session. The leader gains {0} Social experience (passion and the daily learning limit apply).</Rimfluence_TicketMediaTrainingDesc>
   <Rimfluence_RewardPopularity>+{0} popularity</Rimfluence_RewardPopularity>
-  <Rimfluence_RewardSponsorship>{0} silver, +{1} popularity</Rimfluence_RewardSponsorship>
+  <Rimfluence_RewardSilver>{0} silver, +{1} popularity</Rimfluence_RewardSilver>
   <Rimfluence_RewardCollab>+{0} followers for {1}, +{2} popularity</Rimfluence_RewardCollab>
   <Rimfluence_RewardCrisis>+{0} popularity (ignored: -{1} popularity)</Rimfluence_RewardCrisis>
+  <Rimfluence_RewardShoutout>+{0} followers across {1} colonists, +{2} popularity</Rimfluence_RewardShoutout>
+  <Rimfluence_RewardTroll>+{0} popularity (ignored: {1} loses {2} followers)</Rimfluence_RewardTroll>
+  <Rimfluence_RewardMediaTraining>+{0} Social XP for {1}, +{2} popularity</Rimfluence_RewardMediaTraining>
   <Rimfluence_TicketArrived>New house ticket: {0} (due in {1}).</Rimfluence_TicketArrived>
   <Rimfluence_TicketCrisisArrived>PR crisis! A clip of the house went viral for the wrong reasons. The house leader has {0} to handle it at the house manager desk, or the house loses {1} popularity.</Rimfluence_TicketCrisisArrived>
   <Rimfluence_TicketCrisisIgnored>The PR crisis was not handled: the house lost {0} popularity. House buff now {1} mood.</Rimfluence_TicketCrisisIgnored>
+  <Rimfluence_TicketTrollArrived>Troll campaign! Trolls are going after {0}. The house leader has {1} to handle it at the house manager desk, or {0} loses {2} followers.</Rimfluence_TicketTrollArrived>
+  <Rimfluence_TicketTrollIgnored>The troll campaign was not handled: {0} lost {1} followers.</Rimfluence_TicketTrollIgnored>
   <Rimfluence_TicketExpired>House ticket expired: {0}.</Rimfluence_TicketExpired>
   <Rimfluence_TicketDone>{0} handled a ticket ({1}): {2}. House buff now {3} mood.</Rimfluence_TicketDone>
   <Rimfluence_TicketLogDone>{0}: {1}</Rimfluence_TicketLogDone>
@@ -54,6 +69,7 @@
   <Rimfluence_TicketLogDismissed>{0}: dismissed</Rimfluence_TicketLogDismissed>
   <Rimfluence_TicketLogWithdrawn>{0}: withdrawn</Rimfluence_TicketLogWithdrawn>
   <Rimfluence_TicketLogCrisisIgnored>PR crisis ignored: -{0} popularity</Rimfluence_TicketLogCrisisIgnored>
+  <Rimfluence_TicketLogTrollIgnored>Troll campaign ignored: {0} lost {1} followers</Rimfluence_TicketLogTrollIgnored>
 
   <!-- Reasons (lower case: shown after "Cannot ...:" or inside other sentences) -->
   <Rimfluence_NoPower>no power</Rimfluence_NoPower>
@@ -109,7 +125,7 @@
   <Rimfluence_BrushOff>Off</Rimfluence_BrushOff>
 
   <!-- Tickets view -->
-  <Rimfluence_TicketsHelp>Tickets arrive about four times a day while the house has a leader and a house manager desk, up to {0} at a time. Only the leader handles them, at the manager desk, using the Managing work type: pinned tickets first, then the one that expires soonest. Rewards grow with the leader's Social. An expired ticket is lost, and an ignored PR crisis costs popularity.</Rimfluence_TicketsHelp>
+  <Rimfluence_TicketsHelp>Tickets arrive about four times a day while the house has a leader and a house manager desk, up to {0} at a time. Only the leader handles them, at the manager desk, using the Managing work type: pinned tickets first, then the one that expires soonest. Rewards grow with the leader's Social. An expired ticket is lost, an ignored PR crisis costs popularity, and an ignored troll campaign costs its target followers.</Rimfluence_TicketsHelp>
   <Rimfluence_TicketsWorking>{0} is working on: {1}.</Rimfluence_TicketsWorking>
   <Rimfluence_ColTicket>Ticket</Rimfluence_ColTicket>
   <Rimfluence_ColReward>Reward if {0} handles it now</Rimfluence_ColReward>
@@ -127,6 +143,7 @@
   <Rimfluence_TicketDismiss>Dismiss</Rimfluence_TicketDismiss>
   <Rimfluence_TicketDismissTip>Reject this ticket. It leaves the inbox with no reward.</Rimfluence_TicketDismissTip>
   <Rimfluence_TicketDismissCrisisTip>Dismissing a PR crisis counts as ignoring it: the house loses {0} popularity right away.</Rimfluence_TicketDismissCrisisTip>
+  <Rimfluence_TicketDismissTrollTip>Dismissing a troll campaign counts as ignoring it: {0} loses {1} followers right away.</Rimfluence_TicketDismissTrollTip>
   <Rimfluence_ScheduleCopy>Copy</Rimfluence_ScheduleCopy>
   <Rimfluence_SchedulePaste>Paste</Rimfluence_SchedulePaste>
   <Rimfluence_ScheduleClear>Clear</Rimfluence_ScheduleClear>

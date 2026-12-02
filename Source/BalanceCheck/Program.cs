@@ -13,6 +13,7 @@ internal static class Program
     private static readonly double[] LeaderSocials = { 0, 8, 20 };
     private const double TicketTableSocial = 8;
     private static readonly double[] SponsorshipPopularities = { 100, 500, 1500, 3000 };
+    private static readonly double[] MerchAudiences = { 10_000, 100_000, 1_000_000, 5_000_000 };
     private static readonly int[] PacingMilestones = { 1, 5, 10, 14, 16, 20, 22, 25, 28, 30, 33 };
     private static readonly (string name, double beauty, double social)[] SamplePawns =
     {
@@ -158,18 +159,33 @@ internal static class Program
         }
         Rule("Sponsorship silver grows with popularity and is always positive",
             sponsorGrows && Formulas.SponsorshipSilver(0, 0) > 0 && Formulas.SponsorshipSilver(5000, 8) > Formulas.SponsorshipSilver(500, 8));
+        bool merchGrows = true;
+        for (double f = 0; f < 1e7; f = f * 1.7 + 10)
+        {
+            merchGrows &= Formulas.MerchSilver(f * 1.7 + 10, 8) >= Formulas.MerchSilver(f, 8);
+        }
+        Rule("Merch silver grows with the colonists' combined followers and is always positive",
+            merchGrows && Formulas.MerchSilver(0, 0) > 0 && Formulas.MerchSilver(1000000, 8) > Formulas.MerchSilver(10000, 8));
         Rule("An ignored PR crisis costs popularity, never more than the house has",
             Formulas.CrisisPenalty(1000) > 0 && Formulas.CrisisPenalty(1000) < 1000 && Formulas.CrisisPenalty(0) == 0);
+        Rule("An ignored troll campaign costs its target followers, never more than they have",
+            Formulas.TrollPenalty(1000) > 0 && Formulas.TrollPenalty(1000) < 1000 && Formulas.TrollPenalty(0) == 0);
+        bool shoutoutOk = true;
+        foreach (double f in audiences)
+        {
+            shoutoutOk &= Formulas.ShoutoutFollowerGain(0, 6, f) > 0 && Formulas.ShoutoutFollowerGain(0, 6, f) < Formulas.CollabFollowerGain(0, 6, f);
+        }
+        Rule("A shout-out swap gives every colonist followers, each less than a collab would", shoutoutOk);
         bool kindsOk = true;
         int[] seen = new int[Tuning.Tickets.Length];
         for (double roll = 0; roll < 1.0; roll += 0.0005)
         {
             TicketKind early = Formulas.PickTicketKind(roll, 0, true);
-            kindsOk &= early != TicketKind.Crisis && early != TicketKind.Sponsorship;
-            kindsOk &= Formulas.PickTicketKind(roll, 5000, false) != TicketKind.Collab;
+            kindsOk &= Formulas.SpecFor(early).minPopularity <= 0 && !Formulas.TicketIsThreat(early);
+            kindsOk &= !Formulas.TicketNeedsInfluencers(Formulas.PickTicketKind(roll, 5000, false));
             seen[(int)Formulas.PickTicketKind(roll, 5000, true)]++;
         }
-        Rule("Ticket picks respect minimum popularity and need an influencer for collabs; every kind can appear",
+        Rule("Ticket picks respect minimum popularity (no threats at 0) and need colonists for collabs, shout-outs and trolls; every kind can appear",
             kindsOk && Tuning.Tickets.Length == Enum.GetValues(typeof(TicketKind)).Length && seen.All(n => n > 0));
 
         bool highest = Formulas.MilestoneIndexFor(0) == -1 && Formulas.MilestoneIndexFor(table[0].followers - 0.001) == -1;
@@ -293,7 +309,28 @@ internal static class Program
             case TicketKind.Interview: return "Press interview";
             case TicketKind.Sponsorship: return "Sponsorship offer";
             case TicketKind.Collab: return "Collab request";
-            default: return "PR crisis";
+            case TicketKind.Crisis: return "PR crisis";
+            case TicketKind.Shoutout: return "Shout-out swap";
+            case TicketKind.Merch: return "Merch drop";
+            case TicketKind.Troll: return "Troll campaign";
+            case TicketKind.Award: return "Award nomination";
+            case TicketKind.MediaTraining: return "Media training";
+            default: return kind.ToString();
+        }
+    }
+
+    private static string KindAlso(TicketKind kind)
+    {
+        switch (kind)
+        {
+            case TicketKind.Sponsorship: return "silver from popularity (below)";
+            case TicketKind.Collab: return $"{Tuning.CollabStreamShare:0.##} stream's worth of followers for one colonist";
+            case TicketKind.Crisis: return $"ignored: -{Tuning.CrisisPenaltyFraction * 100:0}% popularity";
+            case TicketKind.Shoutout: return $"{Tuning.ShoutoutStreamShare:0.##} stream's worth of followers for every colonist";
+            case TicketKind.Merch: return "silver from the colonists' combined followers (below)";
+            case TicketKind.Troll: return $"ignored: one colonist loses {Tuning.TrollPenaltyFraction * 100:0}% of their followers";
+            case TicketKind.MediaTraining: return $"{Tuning.MediaTrainingSocialXp:#,##0} Social XP for the leader";
+            default: return "";
         }
     }
 
@@ -319,11 +356,7 @@ internal static class Program
         foreach (TicketKind kind in Enum.GetValues(typeof(TicketKind)))
         {
             TicketSpec spec = Formulas.SpecFor(kind);
-            string also = kind == TicketKind.Sponsorship ? "silver (below)"
-                : kind == TicketKind.Collab ? $"{Tuning.CollabStreamShare:0.##} stream's worth of followers for one influencer"
-                : kind == TicketKind.Crisis ? $"ignored: -{Tuning.CrisisPenaltyFraction * 100:0}% popularity"
-                : "";
-            Console.WriteLine($"| {KindName(kind)} | {100.0 * spec.weight / totalWeight:0}% | {spec.workTicks / (double)Tuning.TicksPerHour:0.0} h | {spec.deadlineTicks / (double)Tuning.TicksPerHour:0} h | +{Formulas.TicketPopularityGain(kind, TicketTableSocial):0.#} | {also} | {spec.minPopularity:0} |");
+            Console.WriteLine($"| {KindName(kind)} | {100.0 * spec.weight / totalWeight:0}% | {spec.workTicks / (double)Tuning.TicksPerHour:0.0} h | {spec.deadlineTicks / (double)Tuning.TicksPerHour:0} h | +{Formulas.TicketPopularityGain(kind, TicketTableSocial):0.#} | {KindAlso(kind)} | {spec.minPopularity:0} |");
         }
         Console.WriteLine();
         double workPerTicket = Tuning.Tickets.Sum(t => (double)t.weight * t.workTicks) / totalWeight;
@@ -334,6 +367,13 @@ internal static class Program
         foreach (double p in SponsorshipPopularities)
         {
             Console.WriteLine($"| {N(p)} | {Formulas.SponsorshipSilver(p, TicketTableSocial)} |");
+        }
+        Console.WriteLine();
+        Console.WriteLine("| Colonists' combined followers | Merch silver (Social 8) |");
+        Console.WriteLine("|---:|---:|");
+        foreach (double f in MerchAudiences)
+        {
+            Console.WriteLine($"| {N(f)} | {Formulas.MerchSilver(f, TicketTableSocial)} |");
         }
         Console.WriteLine();
         Console.WriteLine("## House buff when the leader handles every ticket");

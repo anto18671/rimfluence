@@ -134,14 +134,18 @@ namespace Rimfluence
                 ticketsHelp &= Formulas.TicketPopularityGain(kind, 0) > 0 && Formulas.TicketPopularityGain(kind, 12) > Formulas.TicketPopularityGain(kind, 6);
             }
             Check("Every handled ticket raises popularity, more with a more social leader", ticketsHelp);
-            Check("Sponsorship silver grows with popularity; an ignored PR crisis costs popularity",
-                Formulas.SponsorshipSilver(2000, 8) > Formulas.SponsorshipSilver(200, 8) && Formulas.CrisisPenalty(1000) > 0);
-            bool noEarlyCrisis = true;
+            Check("Sponsorship silver grows with popularity, merch silver with combined followers; ignored threats cost popularity or followers",
+                Formulas.SponsorshipSilver(2000, 8) > Formulas.SponsorshipSilver(200, 8)
+                && Formulas.MerchSilver(1000000, 8) > Formulas.MerchSilver(10000, 8)
+                && Formulas.CrisisPenalty(1000) > 0
+                && Formulas.TrollPenalty(1000) > 0 && Formulas.TrollPenalty(1000) < 1000);
+            bool noEarlyThreats = true;
             for (double roll = 0.0; roll < 1.0; roll += 0.01)
             {
-                noEarlyCrisis &= Formulas.PickTicketKind(roll, 0, true) != TicketKind.Crisis && Formulas.PickTicketKind(roll, 0, true) != TicketKind.Sponsorship;
+                TicketKind early = Formulas.PickTicketKind(roll, 0, true);
+                noEarlyThreats &= Formulas.SpecFor(early).minPopularity <= 0 && !Formulas.TicketIsThreat(early);
             }
-            Check("A new house (popularity 0) gets no PR crises or sponsorship offers", noEarlyCrisis);
+            Check("A new house (popularity 0) gets no threats, sponsorships, merch or awards", noEarlyThreats);
         }
 
         // ---- Market value --------------------------------------------------------

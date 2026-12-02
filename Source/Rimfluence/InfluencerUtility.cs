@@ -62,6 +62,24 @@ namespace Rimfluence
             return Formulas.CollabFollowerGain(BeautyOf(pawn), SocialLevelOf(pawn), followers);
         }
 
+        public static double ShoutoutGainPreview(Pawn pawn)
+        {
+            CompInfluencer comp = pawn.Influencer();
+            double followers = comp == null ? 0.0 : comp.followers;
+            return Formulas.ShoutoutFollowerGain(BeautyOf(pawn), SocialLevelOf(pawn), followers);
+        }
+
+        /// Followers of every colonist added together (merch sales).
+        public static double CombinedFollowers()
+        {
+            double total = 0.0;
+            foreach (Pawn p in AllColonists())
+            {
+                total += Math.Max(0.0, p.Influencer()?.followers ?? 0.0);
+            }
+            return total;
+        }
+
         // ---- Applying results ------------------------------------------------
 
         /// Adds followers and announces the HIGHEST milestone crossed (a single
@@ -86,6 +104,20 @@ namespace Rimfluence
                     : "Rimfluence_MilestoneReached".Translate(pawn.LabelShort, (after + 1).ToString(), TierLabel(reached.tier), FormatCount(reached.followers), bonus);
                 Messages.Message(text, pawn, MessageTypeDefOf.PositiveEvent);
             }
+        }
+
+        /// Takes followers away (never below 0) and returns how many were lost.
+        /// The market value bonus follows the new count on its own.
+        public static double RemoveFollowers(Pawn pawn, double loss)
+        {
+            CompInfluencer comp = pawn.Influencer();
+            if (comp == null || loss <= 0.0)
+            {
+                return 0.0;
+            }
+            double removed = Math.Min(Math.Max(0.0, comp.followers), loss);
+            comp.followers -= removed;
+            return removed;
         }
 
         /// Called exactly once per completed stream by JobDriver_Stream.

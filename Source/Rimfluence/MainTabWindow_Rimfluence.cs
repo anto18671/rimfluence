@@ -698,7 +698,7 @@ namespace Rimfluence
 
             Rect labelRect = new Rect(x + 4f, row.y, TicketColumns[0] - 8f, row.height);
             string label = (ticket.pinned ? (string)"Rimfluence_TicketPinnedTag".Translate() + " " : "") + ticket.Label;
-            GUI.color = ticket.kind == TicketKind.Crisis ? Bad : (index == 0 ? Gold : Color.white);
+            GUI.color = ticket.IsThreat ? Bad : (index == 0 ? Gold : Color.white);
             Widgets.Label(labelRect, label.Truncate(labelRect.width));
             GUI.color = Color.white;
             TooltipHandler.TipRegion(labelRect, ticket.Description);
@@ -734,9 +734,20 @@ namespace Rimfluence
             {
                 house.Dismiss(ticket);
             }
-            TooltipHandler.TipRegion(dismissRect, ticket.kind == TicketKind.Crisis
-                ? "Rimfluence_TicketDismissCrisisTip".Translate(InfluencerUtility.FormatCount(Formulas.CrisisPenalty(house.Popularity)))
-                : "Rimfluence_TicketDismissTip".Translate());
+            TooltipHandler.TipRegion(dismissRect, DismissTip(ticket, house));
+        }
+
+        private static string DismissTip(HouseTicket ticket, GameComponent_Rimfluence house)
+        {
+            switch (ticket.kind)
+            {
+                case TicketKind.Crisis:
+                    return "Rimfluence_TicketDismissCrisisTip".Translate(InfluencerUtility.FormatCount(Formulas.CrisisPenalty(house.Popularity)));
+                case TicketKind.Troll:
+                    return "Rimfluence_TicketDismissTrollTip".Translate(ticket.subject?.LabelShort ?? "?", InfluencerUtility.FormatCount(ticket.TrollPenaltyNow));
+                default:
+                    return "Rimfluence_TicketDismissTip".Translate();
+            }
         }
 
         private static string PawnTooltip(Pawn pawn, CompInfluencer comp)

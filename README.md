@@ -27,7 +27,7 @@ A RimWorld mod where your colony runs an influencer house. Colonists stream and 
 | **Editor desk** (3×1, rotatable) | Job: **Edit content**. Each completed job adds a temporary bonus to the house mood buff; better artists add more. The tab shows the bonus, who made the edit, and how long it lasts. Colonists edit during the **Edit hours** of their schedule, and you can right-click the desk to order **Edit content at editor desk** at any time. **Set owner** assigns the desk to one colonist, like the computer. Each colonist can own one editor desk (and, separately, one computer). |
 | **Streamer computer** (3×1, rotatable, 250 W) | Job: **Stream**. Each completed stream gives the pawn followers and pays silver into the colony, placed next to the computer. The silver is based on the pawn's audience when the stream started. There is no cooldown: pawns stream during the **Stream hours** of their schedule, and you can also right-click the computer to order **Stream at streamer computer** at any time. **Set owner** assigns the computer to one colonist, like a bed: only that colonist can stream at it, and their name shows under it. Each colonist can own one computer. |
 | **Schedule** | In the Rimfluence tab, switch to the *Schedule* view, pick a brush (**Stream**, **Edit** or **Off**), then click or drag across a colonist's 24 hours. During Stream hours (the pawn's local time) they stream back-to-back at their own computer, or the nearest free, powered unassigned one. During Edit hours they edit back-to-back at their own editor desk, or the nearest free unassigned one. Both override the normal schedule, but colonists still eat when hungry and go to bed when very tired. Copy, Paste and Clear buttons work per row. New colonists start with an empty schedule. |
-| **House tickets** | While the house has a leader and at least one manager desk, tickets arrive about four times a day (at most 8 waiting): **fan mail**, **press interviews**, **sponsorship offers** (silver), **collab requests** (followers for one named colonist) and **PR crises**. Each has a deadline. The leader handles them at the manager desk through the Managing work type, pinned tickets first, then the one that expires soonest. Rewards grow with the leader's Social. In the Tickets view you can **Pin** or **Dismiss** a ticket and see recent results. An expired ticket is simply lost, but a PR crisis that expires, or is dismissed, costs 10% of popularity. Sponsorships and crises only start once the house has some popularity. |
+| **House tickets** | While the house has a leader and at least one manager desk, tickets arrive about four times a day (at most 8 waiting): **fan mail**, **press interviews**, **sponsorship offers** (silver), **collab requests** (followers for one named colonist), **shout-out swaps** (followers for every colonist), **merch drops** (silver from the colonists' combined audience), **media training** (Social XP for the leader), **award nominations** (a big popularity boost for popular houses), and two threats: **PR crises** and **troll campaigns** against one named colonist. Each has a deadline. The leader handles them at the manager desk through the Managing work type, pinned tickets first, then the one that expires soonest. Rewards grow with the leader's Social. In the Tickets view you can **Pin** or **Dismiss** a ticket and see recent results. An expired ticket is simply lost, but a PR crisis that expires, or is dismissed, costs 10% of popularity, and a troll campaign that expires, or is dismissed, costs its target 5% of their followers. Sponsorships, merch drops, threats and award nominations only start once the house has some popularity. |
 | **Podcast** | Recorded at a **table** (any dining table, including modded ones) inside an enclosed room. Use *Record podcast…* in the tab or the *Record podcast* button on a selected table. Pick a host and **any number of guests**; the dialog previews each person's gain and the room's free spots. The episode takes the whole room: everyone takes a **chair at the table** first, then **any other chair in the room**, then a **spot on the floor** of the room, always closest to the table first. The episode pays more silver than all the participants' solo streams together, and each participant gains more followers than from a stream of their own. |
 | **Influencer join offer** | From day 20, the storyteller can rarely send a travelling influencer's request to join. The letter shows their existing audience of 500 to 10,000 followers. You have one day to accept or decline. If accepted, they walk in as a colonist and keep those followers. The same settlement has at least 60 days between natural offers. |
 | **Colony buff** | The mood thought "influencer house buzz". Every player colonist gets it, on any map or in a caravan, including colonists with zero followers. |
@@ -114,11 +114,15 @@ podcast gain   = 0.6 × pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √O)
 | | Popularity decay | 4% per day (applied every 250 ticks) |
 | House tickets | Arrival | On average every 0.25 day (about 4 a day), only with a leader and a manager desk; none while 8 are waiting |
 | | Who handles them | The house leader only, at a manager desk, through the Managing work type. Pinned first, then soonest to expire. A ticket being worked on never expires |
-| | Leader factor | 0.5 + 0.05 × leader's Social, uncapped. Every reward is multiplied by it |
+| | Leader factor | 0.5 + 0.05 × leader's Social, uncapped. Every popularity and silver reward is multiplied by it |
 | | Kinds | See the ticket table below |
 | | Sponsorship silver | (40 + 0.05 × popularity) × leader factor, rounded, placed at the desk |
 | | Collab followers | One stream's worth for the named colonist, using their own Beauty, Social and audience |
 | | Ignored PR crisis | −10% popularity (also when dismissed) |
+| | Shout-out swap followers | A quarter of a stream's worth for every colonist, each using their own Beauty, Social and audience |
+| | Merch silver | (20 + 0.1 × √(every colonist's followers added together)) × leader factor, rounded, placed at the desk |
+| | Ignored troll campaign | The named colonist loses 5% of their followers (also when dismissed). Trolls only target colonists with followers, more often the bigger ones |
+| | Media training | 3,000 Social XP for the leader (their passion and the daily learning limit apply) |
 | | Social XP per tick | 0.05 |
 | Edit content | Job duration | 3,000 ticks (1.2 h). Repeats back-to-back during Edit hours |
 | | Mood bonus | +1 + 0.15 × editor's Artistic, lasts 2 days. The latest edit sets the bonus and restarts the 2 days |
@@ -151,19 +155,24 @@ House tickets, with rewards for a leader with Social 8:
 
 | Ticket | Share | Work | Deadline | Popularity | Also | Appears from popularity |
 |---|---:|---:|---:|---:|---|---:|
-| Fan mail | 30% | 0.3 h | 48 h | +13.5 | | 0 |
-| Press interview | 20% | 1.0 h | 36 h | +54 | | 0 |
-| Sponsorship offer | 20% | 0.8 h | 24 h | +13.5 | silver: 59 at popularity 500, 104 at 1,500, 171 at 3,000 | 100 |
-| Collab request | 20% | 0.6 h | 48 h | +9 | one stream's worth of followers for one colonist | 0 |
-| PR crisis | 10% | 0.8 h | 24 h | +22.5 | ignored: −10% popularity | 300 |
+| Fan mail | 18% | 0.3 h | 48 h | +13.5 | | 0 |
+| Press interview | 12% | 1.0 h | 36 h | +54 | | 0 |
+| Sponsorship offer | 12% | 0.8 h | 24 h | +13.5 | silver: 59 at popularity 500, 104 at 1,500, 171 at 3,000 | 100 |
+| Collab request | 12% | 0.6 h | 48 h | +9 | one stream's worth of followers for one colonist | 0 |
+| PR crisis | 6% | 0.8 h | 24 h | +22.5 | ignored: −10% popularity | 300 |
+| Shout-out swap | 12% | 0.5 h | 48 h | +9 | a quarter of a stream's worth of followers for every colonist | 0 |
+| Merch drop | 12% | 0.8 h | 24 h | +9 | silver: 27 at 10,000 combined followers, 108 at 1 million, 219 at 5 million | 200 |
+| Troll campaign | 6% | 0.6 h | 24 h | +13.5 | ignored: one colonist loses 5% of their followers | 500 |
+| Award nomination | 6% | 2.0 h | 72 h | +108 | | 1,500 |
+| Media training | 6% | 1.0 h | 48 h | +4.5 | 3,000 Social XP for the leader | 0 |
 
-A leader who handles every ticket spends about 2.6 h a day at the desk. Steady-state house buff when every ticket is handled:
+A leader who handles every ticket spends about 3.0 h a day at the desk. Steady-state house buff when every ticket is handled:
 
 | Leader Social | Popularity per ticket (avg) | Popularity per day | Steady-state popularity | Popularity mood |
 |---:|---:|---:|---:|---:|
-| 0 | +12.0 | +48 | 1,200 | +2.7 |
-| 8 | +21.6 | +86 | 2,160 | +3.5 |
-| 20 | +36.0 | +144 | 3,600 | +4.2 |
+| 0 | +12.4 | +49 | 1,235 | +2.7 |
+| 8 | +22.2 | +89 | 2,223 | +3.6 |
+| 20 | +37.1 | +148 | 3,705 | +4.3 |
 
 An editor adds +1.0 at Artistic 0, +2.5 at Artistic 10 and +4.0 at Artistic 20. One Edit hour a day is enough to keep the bonus running.
 
@@ -268,6 +277,10 @@ The dev actions menu has a **Rimfluence** category with these shortcuts: *Run se
 7. **Sponsorship:** use *House popularity +500*, then add a Sponsorship ticket. Handling it places silver at the desk's chair spot; the amount matches the reward column.
 8. **Collab:** add a Collab ticket. It names a colonist; handling it gives that colonist the followers shown in the reward column.
 9. **PR crisis:** with popularity above 300, add a Crisis ticket. A warning message appears. Click **Dismiss** on it (the tooltip warns you): popularity drops by 10% right away. Add another one and use *Expire all house tickets*: it costs 10% too. Other kinds just disappear when they expire.
+10. **Troll campaign:** with popularity above 500 and a colonist who has followers, add a Troll ticket. A warning names the target. Click **Dismiss** (the tooltip names the loss): the target loses 5% of their followers right away. If the target leaves the colony first, the ticket is withdrawn with no loss.
+11. **Shout-out swap:** add a Shoutout ticket. Handling it gives every colonist followers; the total matches the reward column.
+12. **Merch drop:** add a Merch ticket. Handling it places silver at the desk's chair spot; the amount matches the reward column and grows with the colonists' combined followers.
+13. **Media training:** add a MediaTraining ticket. Handling it raises the leader's Social XP (check the skill bar before and after).
 
 ### Editing
 
@@ -286,7 +299,7 @@ Open dev actions → **Rimfluence → Run self-check**. The results appear in a 
 - **Schedule, Stream and Edit hours:** with an empty schedule, or outside those hours, the pawn is never sent. During a Stream (Edit) hour the schedule outranks scheduled work and hands out a stream (edit) job. A computer or editor desk assigned to someone else is refused, and the pawn's own one is chosen. The check puts the pawn's schedule back afterwards and never changes real assignments.
 - **Market value isolation** moves one colonist up to three milestones. Their market value must rise by the difference between their starting bonus and their new milestone bonus, while other colonists keep their original values.
 - **House buff:** a colonist with 0 followers must qualify for the buff, and their actual mood thought must equal the house buff.
-- **Rules:** the Beauty cap, Social above 20, a podcast (also with 5 guests) beating each participant's stream, the starting payout, the highest milestone applying when several are crossed, every ticket helping (more with a more social leader), and no sponsorships or crises for a brand-new house.
+- **Rules:** the Beauty cap, Social above 20, a podcast (also with 5 guests) beating each participant's stream, the starting payout, the highest milestone applying when several are crossed, every ticket helping (more with a more social leader), and no threats, sponsorships, merch drops or award nominations for a brand-new house.
 
 You can also check these by hand:
 

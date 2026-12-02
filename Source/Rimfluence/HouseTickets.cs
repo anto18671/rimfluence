@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Verse;
 
 namespace Rimfluence
@@ -13,7 +15,7 @@ namespace Rimfluence
         public TicketKind kind;
         public int createdTick;
         public int expiresTick;
-        /// Collab tickets only: the influencer the collab is for.
+        /// Collab and troll tickets only: the influencer the ticket is about.
         public Pawn subject;
         /// Pinned by the player: handled before every unpinned ticket.
         public bool pinned;
@@ -35,12 +37,26 @@ namespace Rimfluence
                     case TicketKind.Sponsorship:
                         return "Rimfluence_TicketSponsorship".Translate();
                     case TicketKind.Collab:
-                        return "Rimfluence_TicketCollab".Translate(subject?.LabelShort ?? "?");
-                    default:
+                        return "Rimfluence_TicketCollab".Translate(SubjectName);
+                    case TicketKind.Crisis:
                         return "Rimfluence_TicketCrisis".Translate();
+                    case TicketKind.Shoutout:
+                        return "Rimfluence_TicketShoutout".Translate();
+                    case TicketKind.Merch:
+                        return "Rimfluence_TicketMerch".Translate();
+                    case TicketKind.Troll:
+                        return "Rimfluence_TicketTroll".Translate(SubjectName);
+                    case TicketKind.Award:
+                        return "Rimfluence_TicketAward".Translate();
+                    case TicketKind.MediaTraining:
+                        return "Rimfluence_TicketMediaTraining".Translate();
+                    default:
+                        return kind.ToString();
                 }
             }
         }
+
+        private string SubjectName => subject?.LabelShort ?? "?";
 
         public string Description
         {
@@ -55,16 +71,33 @@ namespace Rimfluence
                     case TicketKind.Sponsorship:
                         return "Rimfluence_TicketSponsorshipDesc".Translate();
                     case TicketKind.Collab:
-                        return "Rimfluence_TicketCollabDesc".Translate(subject?.LabelShort ?? "?");
-                    default:
+                        return "Rimfluence_TicketCollabDesc".Translate(SubjectName);
+                    case TicketKind.Crisis:
                         return "Rimfluence_TicketCrisisDesc".Translate(InfluencerUtility.FormatPercent(Tuning.CrisisPenaltyFraction));
+                    case TicketKind.Shoutout:
+                        return "Rimfluence_TicketShoutoutDesc".Translate(InfluencerUtility.FormatPercent(Tuning.ShoutoutStreamShare));
+                    case TicketKind.Merch:
+                        return "Rimfluence_TicketMerchDesc".Translate();
+                    case TicketKind.Troll:
+                        return "Rimfluence_TicketTrollDesc".Translate(SubjectName, InfluencerUtility.FormatPercent(Tuning.TrollPenaltyFraction));
+                    case TicketKind.Award:
+                        return "Rimfluence_TicketAwardDesc".Translate();
+                    case TicketKind.MediaTraining:
+                        return "Rimfluence_TicketMediaTrainingDesc".Translate(InfluencerUtility.FormatCount(Tuning.MediaTrainingSocialXp));
+                    default:
+                        return kind.ToString();
                 }
             }
         }
 
-        /// Collab tickets lose their point once the influencer is gone.
-        public bool SubjectGone => kind == TicketKind.Collab
+        public bool IsThreat => Formulas.TicketIsThreat(kind);
+
+        /// Collab and troll tickets lose their point once the influencer is gone.
+        public bool SubjectGone => Formulas.TicketNeedsSubject(kind)
             && (subject == null || subject.Dead || subject.Discarded || subject.Faction == null || !subject.Faction.IsPlayer);
+
+        /// Followers the troll target loses if this ticket is ignored right now.
+        public double TrollPenaltyNow => subject == null ? 0.0 : Formulas.TrollPenalty(subject.Influencer()?.followers ?? 0.0);
 
         /// What handling this ticket would give right now, with this leader
         /// (null leader = Social 0) at this popularity.
@@ -75,12 +108,24 @@ namespace Rimfluence
             switch (kind)
             {
                 case TicketKind.Sponsorship:
-                    return "Rimfluence_RewardSponsorship".Translate(Formulas.SponsorshipSilver(popularity, social).ToString(), gain);
+                    return "Rimfluence_RewardSilver".Translate(Formulas.SponsorshipSilver(popularity, social).ToString(), gain);
                 case TicketKind.Collab:
                     double followers = subject == null ? 0.0 : InfluencerUtility.CollabGainPreview(subject);
-                    return "Rimfluence_RewardCollab".Translate(InfluencerUtility.FormatCount(followers), subject?.LabelShort ?? "?", gain);
+                    return "Rimfluence_RewardCollab".Translate(InfluencerUtility.FormatCount(followers), SubjectName, gain);
                 case TicketKind.Crisis:
                     return "Rimfluence_RewardCrisis".Translate(gain, InfluencerUtility.FormatCount(Formulas.CrisisPenalty(popularity)));
+                case TicketKind.Shoutout:
+                {
+                    List<Pawn> colonists = InfluencerUtility.AllColonists();
+                    double total = colonists.Sum(p => InfluencerUtility.ShoutoutGainPreview(p));
+                    return "Rimfluence_RewardShoutout".Translate(InfluencerUtility.FormatCount(total), colonists.Count.ToString(), gain);
+                }
+                case TicketKind.Merch:
+                    return "Rimfluence_RewardSilver".Translate(Formulas.MerchSilver(InfluencerUtility.CombinedFollowers(), social).ToString(), gain);
+                case TicketKind.Troll:
+                    return "Rimfluence_RewardTroll".Translate(gain, SubjectName, InfluencerUtility.FormatCount(TrollPenaltyNow));
+                case TicketKind.MediaTraining:
+                    return "Rimfluence_RewardMediaTraining".Translate(InfluencerUtility.FormatCount(Tuning.MediaTrainingSocialXp), leader?.LabelShort ?? "?", gain);
                 default:
                     return "Rimfluence_RewardPopularity".Translate(gain);
             }

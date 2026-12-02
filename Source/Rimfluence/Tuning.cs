@@ -72,8 +72,8 @@ namespace Rimfluence
         // ---- House tickets (house manager desk, house leader only) -----------
         // Tickets arrive on their own while the house has a leader and at least
         // one manager desk. The leader handles them at the desk, pinned tickets
-        // first, then the one that expires soonest. Every reward is scaled by
-        // the leader factor 0.5 + 0.05 * leader's Social (no cap).
+        // first, then the one that expires soonest. Every popularity and silver
+        // reward is scaled by the leader factor 0.5 + 0.05 * leader's Social (no cap).
         public const double TicketMeanDaysBetween = 0.25;          // about 4 tickets a day
         public const int TicketInboxMax = 8;                       // no new tickets while the inbox is full
         public const int TicketCheckIntervalTicks = 250;
@@ -84,6 +84,11 @@ namespace Rimfluence
         public const double SponsorshipSilverPerPopularity = 0.05;
         public const double CollabStreamShare = 1.0;               // a collab gives its influencer 1 stream's worth of followers
         public const double CrisisPenaltyFraction = 0.10;          // an ignored PR crisis costs 10% of popularity
+        public const double ShoutoutStreamShare = 0.25;            // a shout-out swap gives EVERY colonist 1/4 of a stream's worth of followers
+        public const double MerchBaseSilver = 20.0;                // merch silver = (20 + 0.1 * sqrt(colonists' combined followers)) * leader factor
+        public const double MerchSilverPerSqrtFollower = 0.1;
+        public const double TrollPenaltyFraction = 0.05;           // an ignored troll campaign costs its target 5% of their followers
+        public const float MediaTrainingSocialXp = 3000f;          // media training: Social XP for the leader (passion and the daily limit apply)
         public const int TicketLogLength = 8;                      // recent results listed in the Tickets view
 
         // One entry per TicketKind, in enum order.
@@ -92,9 +97,14 @@ namespace Rimfluence
             //             weight  work   deadline (ticks)   popularity  min popularity to appear
             new TicketSpec(3,       750, 2 * TicksPerDay,      15.0,       0), // FanMail
             new TicketSpec(2,      2500, 36 * TicksPerHour,    60.0,       0), // Interview
-            new TicketSpec(2,      2000, TicksPerDay,          15.0,     100), // Sponsorship (+ silver)
+            new TicketSpec(2,      2000, TicksPerDay,          15.0,     100), // Sponsorship (+ silver from popularity)
             new TicketSpec(2,      1500, 2 * TicksPerDay,      10.0,       0), // Collab (+ followers for one influencer)
             new TicketSpec(1,      2000, TicksPerDay,          25.0,     300), // Crisis (ignored: -10% popularity)
+            new TicketSpec(2,      1250, 2 * TicksPerDay,      10.0,       0), // Shoutout (+ followers for every colonist)
+            new TicketSpec(2,      2000, TicksPerDay,          10.0,     200), // Merch (+ silver from the colonists' combined followers)
+            new TicketSpec(1,      1500, TicksPerDay,          15.0,     500), // Troll (ignored: one influencer loses 5% of their followers)
+            new TicketSpec(1,      5000, 3 * TicksPerDay,     120.0,    1500), // Award (big popularity, long work)
+            new TicketSpec(1,      2500, 2 * TicksPerDay,       5.0,       0), // MediaTraining (+ Social XP for the leader)
         };
 
         // ---- Edit content (editor desk, follows the Edit hours of the schedule)
@@ -157,6 +167,7 @@ namespace Rimfluence
         public const int TierCount = 8;
     }
 
+    // New kinds go at the end: saves store the kind of every open ticket.
     public enum TicketKind
     {
         FanMail,
@@ -164,6 +175,11 @@ namespace Rimfluence
         Sponsorship,
         Collab,
         Crisis,
+        Shoutout,
+        Merch,
+        Troll,
+        Award,
+        MediaTraining,
     }
 
     public readonly struct TicketSpec
