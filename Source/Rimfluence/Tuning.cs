@@ -20,7 +20,7 @@ namespace Rimfluence
         // ---- Streaming (streamer computer) ----------------------------------
         public const int StreamDurationTicks = 2500;              // 1 h at the computer; streams repeat back-to-back during stream hours
         public const double StreamBaseSilver = 15.0;             // starting payout: a 0-follower stream still pays 15
-        public const double StreamSilverPerSqrtFollower = 0.35;   // silver = 15 + 0.35 * sqrt(followers at stream start)
+        public const double StreamSilverPerSqrtFollower = 0.4;   // silver = 15 + 0.4 * sqrt(followers at stream start)
         public const double StreamFlatFollowers = 20.0;           // base gain = 20 + 1.5 * sqrt(followers at start) ...
         public const double StreamFollowersPerSqrtFollower = 1.5; // ... then multiplied by the pawn scale (Beauty x Social)
         public const float StreamSocialXpPerTick = 0.06f;

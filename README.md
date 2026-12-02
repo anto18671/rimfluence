@@ -94,7 +94,7 @@ podcast gain   = 0.6 × pawn scale × (1.75 × (20 + 1.5 × √F) + 0.5 × √O)
 |---|---|---|
 | Stream | Job duration | 2,500 ticks (1 h) |
 | | Cooldown | None. A pawn streams back-to-back during their Stream hours |
-| | Silver | 15 + 0.35 × √(followers at stream start), rounded. A 0-follower stream pays **15** |
+| | Silver | 15 + 0.4 × √(followers at stream start), rounded. A 0-follower stream pays **15** |
 | | Social XP per tick | 0.06 |
 | Schedule | Hours | Each local hour is Off, Stream or Edit |
 | | Think priority during Stream or Edit hours | 9.2: above vanilla work in Work hours (9.0) and meditation (9.0), below eating when hungry (9.5) |
@@ -136,10 +136,10 @@ The tables below are output from `BalanceCheck`.
 | Followers at start | Stream silver | Stream followers (Beauty 0, Social 6) | Podcast silver (host + 1 guest, both at this audience) | Podcast followers (each) |
 |---:|---:|---:|---:|---:|
 | 0 | 15 | +10.6 | 39 | +18.5 |
-| 1,000 | 26 | +35.6 | 68 | +70.7 |
-| 10,000 | 50 | +89.8 | 130 | +183.5 |
-| 100,000 | 126 | +261.0 | 327 | +540.3 |
-| 1,000,000 | 365 | +802.6 | 949 | +1,668.5 |
+| 1,000 | 28 | +35.6 | 72 | +70.7 |
+| 10,000 | 55 | +89.8 | 143 | +183.5 |
+| 100,000 | 141 | +261.0 | 368 | +540.3 |
+| 1,000,000 | 415 | +802.6 | 1,079 | +1,668.5 |
 
 Day each milestone is reached by a pawn with 4 stream hours a day (4 back-to-back streams); "+ podcasts" adds one episode a day with one guest of equal audience (1 year = 60 days). More stream hours mean faster growth and more silver, at the cost of that pawn's time:
 
